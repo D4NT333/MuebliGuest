@@ -34,8 +34,11 @@ public class VentanaRegistroPedido extends javax.swing.JInternalFrame {
         jLabel14 = new javax.swing.JLabel();
         jLabel15 = new javax.swing.JLabel();
         jtfText = new javax.swing.JTextField();
-        jbnAddOrder2 = new javax.swing.JButton();
-        jbnAddOrder3 = new javax.swing.JButton();
+        jbnCancel = new javax.swing.JButton();
+        jbnFinish = new javax.swing.JButton();
+
+        jScrollPane1.setHorizontalScrollBarPolicy(javax.swing.ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+        jScrollPane1.setVerticalScrollBarPolicy(javax.swing.ScrollPaneConstants.VERTICAL_SCROLLBAR_NEVER);
 
         jPanel3.setBackground(new java.awt.Color(204, 204, 204));
 
@@ -116,19 +119,19 @@ public class VentanaRegistroPedido extends javax.swing.JInternalFrame {
 
         jtfText.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
 
-        jbnAddOrder2.setFont(new java.awt.Font("Segoe UI", 0, 24)); // NOI18N
-        jbnAddOrder2.setText("Cancelar");
-        jbnAddOrder2.addActionListener(new java.awt.event.ActionListener() {
+        jbnCancel.setFont(new java.awt.Font("Segoe UI", 0, 24)); // NOI18N
+        jbnCancel.setText("Cancelar");
+        jbnCancel.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jbnAddOrder2ActionPerformed(evt);
+                jbnCancelActionPerformed(evt);
             }
         });
 
-        jbnAddOrder3.setFont(new java.awt.Font("Segoe UI", 0, 24)); // NOI18N
-        jbnAddOrder3.setText("Finalizar");
-        jbnAddOrder3.addActionListener(new java.awt.event.ActionListener() {
+        jbnFinish.setFont(new java.awt.Font("Segoe UI", 0, 24)); // NOI18N
+        jbnFinish.setText("Finalizar");
+        jbnFinish.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jbnAddOrder3ActionPerformed(evt);
+                jbnFinishActionPerformed(evt);
             }
         });
 
@@ -159,13 +162,13 @@ public class VentanaRegistroPedido extends javax.swing.JInternalFrame {
                                     .addComponent(jcbName1, javax.swing.GroupLayout.PREFERRED_SIZE, 634, javax.swing.GroupLayout.PREFERRED_SIZE)
                                     .addGap(37, 37, 37)
                                     .addComponent(jbnNewClient1, javax.swing.GroupLayout.PREFERRED_SIZE, 192, javax.swing.GroupLayout.PREFERRED_SIZE))))
-                        .addContainerGap(53, Short.MAX_VALUE))
+                        .addContainerGap(63, Short.MAX_VALUE))
                     .addGroup(jPanel3Layout.createSequentialGroup()
                         .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
                             .addGroup(jPanel3Layout.createSequentialGroup()
-                                .addComponent(jbnAddOrder2, javax.swing.GroupLayout.PREFERRED_SIZE, 245, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addComponent(jbnCancel, javax.swing.GroupLayout.PREFERRED_SIZE, 245, javax.swing.GroupLayout.PREFERRED_SIZE)
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 50, Short.MAX_VALUE)
-                                .addComponent(jbnAddOrder3, javax.swing.GroupLayout.PREFERRED_SIZE, 568, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                .addComponent(jbnFinish, javax.swing.GroupLayout.PREFERRED_SIZE, 568, javax.swing.GroupLayout.PREFERRED_SIZE))
                             .addComponent(jLabel15, javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(jLabel14, javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(jLabel13, javax.swing.GroupLayout.Alignment.LEADING)
@@ -216,8 +219,8 @@ public class VentanaRegistroPedido extends javax.swing.JInternalFrame {
                     .addComponent(jlbTotal))
                 .addGap(18, 18, 18)
                 .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jbnAddOrder2, javax.swing.GroupLayout.PREFERRED_SIZE, 43, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jbnAddOrder3, javax.swing.GroupLayout.PREFERRED_SIZE, 55, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(jbnCancel, javax.swing.GroupLayout.PREFERRED_SIZE, 43, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jbnFinish, javax.swing.GroupLayout.PREFERRED_SIZE, 55, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addContainerGap(133, Short.MAX_VALUE))
         );
 
@@ -227,7 +230,7 @@ public class VentanaRegistroPedido extends javax.swing.JInternalFrame {
         jPanel2.setLayout(jPanel2Layout);
         jPanel2Layout.setHorizontalGroup(
             jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jScrollPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 950, Short.MAX_VALUE)
+            .addComponent(jScrollPane1)
         );
         jPanel2Layout.setVerticalGroup(
             jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -255,16 +258,19 @@ public class VentanaRegistroPedido extends javax.swing.JInternalFrame {
     }//GEN-LAST:event_jbnAddOrder1ActionPerformed
 
     private void jbnNewClient1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jbnNewClient1ActionPerformed
-        // TODO add your handling code here:
+        VentanaRegistroCliente ventana = new VentanaRegistroCliente();
+        getDesktopPane().add(ventana);
+        ventana.setVisible(true);
+        this.dispose();
     }//GEN-LAST:event_jbnNewClient1ActionPerformed
 
-    private void jbnAddOrder2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jbnAddOrder2ActionPerformed
+    private void jbnCancelActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jbnCancelActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_jbnAddOrder2ActionPerformed
+    }//GEN-LAST:event_jbnCancelActionPerformed
 
-    private void jbnAddOrder3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jbnAddOrder3ActionPerformed
+    private void jbnFinishActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jbnFinishActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_jbnAddOrder3ActionPerformed
+    }//GEN-LAST:event_jbnFinishActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
@@ -284,8 +290,8 @@ public class VentanaRegistroPedido extends javax.swing.JInternalFrame {
     private javax.swing.JTabbedPane jTabbedPane1;
     private javax.swing.JTable jTable1;
     private javax.swing.JButton jbnAddOrder1;
-    private javax.swing.JButton jbnAddOrder2;
-    private javax.swing.JButton jbnAddOrder3;
+    private javax.swing.JButton jbnCancel;
+    private javax.swing.JButton jbnFinish;
     private javax.swing.JButton jbnNewClient1;
     private javax.swing.JComboBox<String> jcbName1;
     private javax.swing.JComboBox<String> jcbProducts1;

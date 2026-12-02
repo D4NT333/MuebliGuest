@@ -42,7 +42,7 @@ public class VentanaMenu extends javax.swing.JFrame {
         jDesktopPane1Layout.setVerticalGroup(
             jDesktopPane1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jDesktopPane1Layout.createSequentialGroup()
-                .addContainerGap(554, Short.MAX_VALUE)
+                .addContainerGap(643, Short.MAX_VALUE)
                 .addComponent(jButton1)
                 .addGap(234, 234, 234))
         );
@@ -50,7 +50,7 @@ public class VentanaMenu extends javax.swing.JFrame {
         jMenu1.setText("Pedidos");
         jMenuBar1.add(jMenu1);
 
-        jMenu2.setText("Edit");
+        jMenu2.setText("Muebles");
         jMenuBar1.add(jMenu2);
 
         setJMenuBar(jMenuBar1);

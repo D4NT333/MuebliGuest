@@ -2,7 +2,7 @@ package modelo;
 
 import java.time.LocalDateTime;
 
-class Proveedor {
+public class Proveedor {
     private int idProvedor;
     private String nombre;
     private String telefono;

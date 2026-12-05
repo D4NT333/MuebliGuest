@@ -36,11 +36,11 @@ public class VentanaRegistroMueble extends javax.swing.JInternalFrame {
         jLabel4 = new javax.swing.JLabel();
         jLabel5 = new javax.swing.JLabel();
         jtfName = new javax.swing.JTextField();
-        jcbCategory = new javax.swing.JComboBox<>();
         jtfPrice = new javax.swing.JTextField();
         jtfDescription = new javax.swing.JTextField();
         jButton1 = new javax.swing.JButton();
         jButton2 = new javax.swing.JButton();
+        jtfCategory = new javax.swing.JTextField();
         jPanel3 = new javax.swing.JPanel();
         jLabel6 = new javax.swing.JLabel();
         jbnRecord = new javax.swing.JButton();
@@ -76,8 +76,6 @@ public class VentanaRegistroMueble extends javax.swing.JInternalFrame {
 
         jtfName.setFont(new java.awt.Font("Segoe UI", 0, 24)); // NOI18N
 
-        jcbCategory.setFont(new java.awt.Font("Segoe UI", 0, 24)); // NOI18N
-
         jtfPrice.setFont(new java.awt.Font("Segoe UI", 0, 24)); // NOI18N
 
         jtfDescription.setFont(new java.awt.Font("Segoe UI", 0, 24)); // NOI18N
@@ -87,6 +85,8 @@ public class VentanaRegistroMueble extends javax.swing.JInternalFrame {
 
         jButton2.setFont(new java.awt.Font("Segoe UI", 0, 24)); // NOI18N
         jButton2.setText("Registrar mueble");
+
+        jtfCategory.setFont(new java.awt.Font("Segoe UI", 0, 24)); // NOI18N
 
         javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);
         jPanel2.setLayout(jPanel2Layout);
@@ -103,7 +103,7 @@ public class VentanaRegistroMueble extends javax.swing.JInternalFrame {
                     .addGroup(jPanel2Layout.createSequentialGroup()
                         .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(jLabel3)
-                            .addComponent(jcbCategory, javax.swing.GroupLayout.PREFERRED_SIZE, 408, javax.swing.GroupLayout.PREFERRED_SIZE))
+                            .addComponent(jtfCategory, javax.swing.GroupLayout.PREFERRED_SIZE, 408, javax.swing.GroupLayout.PREFERRED_SIZE))
                         .addGap(45, 45, 45)
                         .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(jLabel4)
@@ -128,9 +128,9 @@ public class VentanaRegistroMueble extends javax.swing.JInternalFrame {
                     .addComponent(jLabel3)
                     .addComponent(jLabel4))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jtfPrice, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jcbCategory, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                    .addComponent(jtfPrice, javax.swing.GroupLayout.DEFAULT_SIZE, 40, Short.MAX_VALUE)
+                    .addComponent(jtfCategory))
                 .addGap(18, 18, 18)
                 .addComponent(jLabel5)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
@@ -276,7 +276,7 @@ public class VentanaRegistroMueble extends javax.swing.JInternalFrame {
     private javax.swing.JButton jbnRecord;
     private javax.swing.JButton jbnSearch;
     private javax.swing.JButton jbnUpdate;
-    private javax.swing.JComboBox<String> jcbCategory;
+    private javax.swing.JTextField jtfCategory;
     private javax.swing.JTextField jtfDescription;
     private javax.swing.JTextField jtfName;
     private javax.swing.JTextField jtfPrice;

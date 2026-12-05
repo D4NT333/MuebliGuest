@@ -9,7 +9,12 @@ import java.sql.SQLException;
 import javax.swing.JOptionPane;
 import java.awt.Color;
 import java.awt.event.KeyEvent;
-
+import java.util.ArrayList;
+import javax.swing.table.DefaultTableModel;
+import javax.swing.RowFilter;
+import javax.swing.table.TableRowSorter;
+import java.util.regex.Pattern; 
+import javax.swing.JComboBox;
 
 public class VentanaRegistroProveedor extends javax.swing.JInternalFrame {
     
@@ -18,6 +23,9 @@ public class VentanaRegistroProveedor extends javax.swing.JInternalFrame {
     private final Color COLOR_VALIDO = new Color(180, 255, 180);
     private final Color COLOR_ERROR = new Color(255, 180, 180);
     private final Color COLOR_BOTON = new Color(0, 180, 100);
+    
+    private boolean modoEdicion = false;
+    private int idProveedorEditar = -1;
 
     public VentanaRegistroProveedor() {
         initComponents();
@@ -27,6 +35,7 @@ public class VentanaRegistroProveedor extends javax.swing.JInternalFrame {
             DateTimeFormatter.ofPattern("dd/MM/yyyy")
         )
      );
+        cargarProveedores();
     }
 
   
@@ -53,7 +62,6 @@ public class VentanaRegistroProveedor extends javax.swing.JInternalFrame {
         jbnRegistrar = new javax.swing.JButton();
         jPanel2 = new javax.swing.JPanel();
         jLabel6 = new javax.swing.JLabel();
-        jbnRecord = new javax.swing.JButton();
         jbnSearch = new javax.swing.JButton();
         jbnUpdate = new javax.swing.JButton();
         jbnDisable = new javax.swing.JButton();
@@ -248,25 +256,35 @@ public class VentanaRegistroProveedor extends javax.swing.JInternalFrame {
         jLabel6.setForeground(new java.awt.Color(0, 0, 0));
         jLabel6.setText("Proveedores registrados");
 
-        jbnRecord.setBackground(new java.awt.Color(0, 0, 0));
-        jbnRecord.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
-        jbnRecord.setForeground(new java.awt.Color(255, 255, 255));
-        jbnRecord.setText("Registrar");
-
         jbnSearch.setBackground(new java.awt.Color(0, 0, 0));
         jbnSearch.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
         jbnSearch.setForeground(new java.awt.Color(255, 255, 255));
         jbnSearch.setText("Buscar");
+        jbnSearch.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jbnSearchActionPerformed(evt);
+            }
+        });
 
         jbnUpdate.setBackground(new java.awt.Color(0, 0, 0));
         jbnUpdate.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
         jbnUpdate.setForeground(new java.awt.Color(255, 255, 255));
         jbnUpdate.setText("Actualizar");
+        jbnUpdate.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jbnUpdateActionPerformed(evt);
+            }
+        });
 
         jbnDisable.setBackground(new java.awt.Color(0, 0, 0));
         jbnDisable.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
         jbnDisable.setForeground(new java.awt.Color(255, 255, 255));
-        jbnDisable.setText("Desactivar");
+        jbnDisable.setText("Cambiar estado");
+        jbnDisable.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jbnDisableActionPerformed(evt);
+            }
+        });
 
         jTable1.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
@@ -290,15 +308,13 @@ public class VentanaRegistroProveedor extends javax.swing.JInternalFrame {
                 .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(jPanel2Layout.createSequentialGroup()
                         .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                            .addComponent(jScrollPane1)
+                            .addComponent(jScrollPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 820, Short.MAX_VALUE)
                             .addGroup(jPanel2Layout.createSequentialGroup()
-                                .addComponent(jbnRecord)
-                                .addGap(136, 136, 136)
-                                .addComponent(jbnSearch)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 187, Short.MAX_VALUE)
-                                .addComponent(jbnUpdate)
-                                .addGap(99, 99, 99)
-                                .addComponent(jbnDisable)))
+                                .addComponent(jbnSearch, javax.swing.GroupLayout.PREFERRED_SIZE, 255, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addGap(63, 63, 63)
+                                .addComponent(jbnUpdate, javax.swing.GroupLayout.PREFERRED_SIZE, 231, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                .addComponent(jbnDisable, javax.swing.GroupLayout.PREFERRED_SIZE, 217, javax.swing.GroupLayout.PREFERRED_SIZE)))
                         .addGap(54, 54, 54))
                     .addGroup(jPanel2Layout.createSequentialGroup()
                         .addComponent(jLabel6)
@@ -313,7 +329,6 @@ public class VentanaRegistroProveedor extends javax.swing.JInternalFrame {
                 .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 362, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(37, 37, 37)
                 .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jbnRecord)
                     .addComponent(jbnSearch)
                     .addComponent(jbnUpdate)
                     .addComponent(jbnDisable))
@@ -346,7 +361,7 @@ public class VentanaRegistroProveedor extends javax.swing.JInternalFrame {
     }//GEN-LAST:event_jbnRegistrarKeyPressed
 
     private void jbnRegistrarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jbnRegistrarActionPerformed
-        
+    
     try {
 
         Proveedor proveedor = new Proveedor();
@@ -357,39 +372,60 @@ public class VentanaRegistroProveedor extends javax.swing.JInternalFrame {
         proveedor.setCorreo(jtfEmail.getText().trim());
         proveedor.setDireccion(jtfAddress.getText().trim());
 
-        proveedor.setActivo(true);
-        proveedor.setFechaRegistro(LocalDateTime.now());
+        boolean resultado;
 
-        if (controlador.registrarProveedor(proveedor)) {
+        if (modoEdicion) {
 
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Proveedor registrado correctamente"
-            );
+            proveedor.setIdProvedor(idProveedorEditar);
 
-            limpiarCampos();
+            resultado = controlador.actualizarProveedor(proveedor);
 
         } else {
 
-            JOptionPane.showMessageDialog(
-                    this,
-                    "No se pudo registrar el proveedor"
-            );
-        }
-        } catch (IllegalArgumentException e) {
+            proveedor.setActivo(true);
+            proveedor.setFechaRegistro(LocalDateTime.now());
 
-    JOptionPane.showMessageDialog(
-            this,
-            e.getMessage(),
-            "Datos invalidos",
-            JOptionPane.WARNING_MESSAGE
-    );
+            resultado = controlador.registrarProveedor(proveedor);
+        }
+
+        if (resultado) {
+
+            JOptionPane.showMessageDialog(this,
+                    modoEdicion
+                    ? "Proveedor actualizado correctamente"
+                    : "Proveedor registrado correctamente");
+
+            boolean estabaEditando = modoEdicion;
+
+            limpiarCampos();
+            jTable1.setRowSorter(null);
+            cargarProveedores();
+
+            if (estabaEditando) {
+
+                jTabbedPane1.setSelectedIndex(1);
+            }
+
+        } else {
+
+            JOptionPane.showMessageDialog(this,
+                    "No se pudo completar la operacion o no hubo cambios.");
+        }
+
+    } catch (IllegalArgumentException e) {
+
+        JOptionPane.showMessageDialog(
+                this,
+                e.getMessage(),
+                "Datos invalidos",
+                JOptionPane.WARNING_MESSAGE
+        );
 
     } catch (SQLException e) {
 
         JOptionPane.showMessageDialog(
                 this,
-                "Error al registrar el proveedor en la BD",
+                "Error al guardar el proveedor en la BD",
                 "Error",
                 JOptionPane.ERROR_MESSAGE
         );
@@ -399,7 +435,25 @@ public class VentanaRegistroProveedor extends javax.swing.JInternalFrame {
     }//GEN-LAST:event_jbnRegistrarActionPerformed
 
     private void jbnLimpiarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jbnLimpiarActionPerformed
+    if (modoEdicion) {
+
+        int respuesta = JOptionPane.showConfirmDialog(
+                this,
+                "Desea cancelar la actualizacion?",
+                "Cancelar edicion",
+                JOptionPane.YES_NO_OPTION
+        );
+
+        if (respuesta == JOptionPane.YES_OPTION) {
+
+            limpiarCampos();
+            jTabbedPane1.setSelectedIndex(1);
+        }
+
+    } else {
+
         limpiarCampos();
+        }
     }//GEN-LAST:event_jbnLimpiarActionPerformed
 
     private void jtfNameKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_jtfNameKeyPressed
@@ -619,8 +673,216 @@ public class VentanaRegistroProveedor extends javax.swing.JInternalFrame {
         }
     }//GEN-LAST:event_jtfAddressKeyTyped
 
+    private void jbnSearchActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jbnSearchActionPerformed
+         String nombre = JOptionPane.showInputDialog(
+            this,
+            "Ingrese el nombre del proveedor:"
+    );
+
+    if (nombre == null) {
+        return;
+    }
+
+    DefaultTableModel modelo =
+            (DefaultTableModel) jTable1.getModel();
+
+    TableRowSorter<DefaultTableModel> sorter =
+            new TableRowSorter<>(modelo);
+
+    jTable1.setRowSorter(sorter);
+
+    sorter.setRowFilter(
+            RowFilter.regexFilter(
+                    "(?i)" + Pattern.quote(nombre.trim()), 1
+            )
+    );
+
+    if (jTable1.getRowCount() == 0) {
+
+        JOptionPane.showMessageDialog(this,
+                "No se encontraron proveedores.");
+        }
+    }//GEN-LAST:event_jbnSearchActionPerformed
+
+    private void jbnDisableActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jbnDisableActionPerformed
+         int fila = jTable1.getSelectedRow();
+
+    if (fila == -1) {
+
+        JOptionPane.showMessageDialog(this,
+                "Seleccione un proveedor de la tabla.");
+
+        return;
+    }
+
+    int id = Integer.parseInt(
+            jTable1.getValueAt(fila, 0).toString()
+    );
+
+    String nombre = jTable1.getValueAt(fila, 1).toString();
+
+    String estado = jTable1.getValueAt(fila, 3).toString();
+
+    boolean activo = estado.equals("Activo");
+
+    String accion = activo ? "desactivar" : "activar";
+
+    int respuesta = JOptionPane.showConfirmDialog(
+            this,
+            "Desea " + accion + " a " + nombre + "?",
+            "Confirmar cambio de estado",
+            JOptionPane.YES_NO_OPTION
+    );
+
+    if (respuesta == JOptionPane.YES_OPTION) {
+
+        try {
+
+            if (controlador.cambiarEstadoProveedor(id)) {
+
+                JOptionPane.showMessageDialog(this,
+                        activo
+                        ? "Proveedor desactivado correctamente"
+                        : "Proveedor activado correctamente");
+
+                cargarProveedores();
+
+            } else {
+
+                JOptionPane.showMessageDialog(this,
+                        "No se pudo cambiar el estado.");
+
+            }
+
+        } catch (SQLException e) {
+
+            JOptionPane.showMessageDialog(this,
+                    "Error al cambiar el estado del proveedor");
+
+            System.err.println(e.getMessage());
+                }
+        }
+    }//GEN-LAST:event_jbnDisableActionPerformed
+
+    private void jbnUpdateActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jbnUpdateActionPerformed
+           try {
+
+        ArrayList<Proveedor> lista = controlador.listarProveedores();
+
+        if (lista.isEmpty()) {
+
+            JOptionPane.showMessageDialog(this,
+                    "No hay proveedores registrados.");
+
+            return;
+        }
+
+        JComboBox<String> combo = new JComboBox<>();
+
+        for (Proveedor proveedor : lista) {
+
+            combo.addItem(
+                    proveedor.getIdProvedor() + " - "
+                    + proveedor.getNombre()
+            );
+        }
+
+        int respuesta = JOptionPane.showConfirmDialog(
+                this,
+                combo,
+                "Seleccione el proveedor a actualizar",
+                JOptionPane.OK_CANCEL_OPTION,
+                JOptionPane.QUESTION_MESSAGE
+        );
+
+        if (respuesta == JOptionPane.OK_OPTION) {
+
+            Proveedor proveedor =
+                    lista.get(combo.getSelectedIndex());
+
+            limpiarCampos();
+
+            modoEdicion = true;
+            idProveedorEditar = proveedor.getIdProvedor();
+
+            jtfName.setText(proveedor.getNombre());
+            jtfContact.setText(proveedor.getPersonaContacto());
+            jtfPhone.setText(proveedor.getTelefono());
+            jtfEmail.setText(proveedor.getCorreo());
+            jtfAddress.setText(proveedor.getDireccion());
+
+            if (proveedor.getFechaRegistro() != null) {
+
+                jlbDate.setText(
+                    proveedor.getFechaRegistro().format(
+                        DateTimeFormatter.ofPattern("dd/MM/yyyy")
+                    )
+                );
+            } else {
+                jlbDate.setText("Sin fecha");
+            }
+
+            jLabel7.setText("Actualizar proveedor #" + idProveedorEditar);
+
+            jbnRegistrar.setText("Guardar cambios");
+            jbnLimpiar.setText("Cancelar edicion");
+
+            jTabbedPane1.setTitleAt(0, "Actualizar");
+            jTabbedPane1.setSelectedIndex(0);
+            jTabbedPane1.setEnabledAt(1, false);
+
+            jtfName.requestFocusInWindow();
+        }
+
+    } catch (SQLException e) {
+
+        JOptionPane.showMessageDialog(this,
+                "Error al consultar los proveedores.");
+
+        System.err.println(e.getMessage());
+        }
+    }//GEN-LAST:event_jbnUpdateActionPerformed
+
+    
+    private void cargarProveedores() {
+
+    try {
+
+        ArrayList<Proveedor> lista =
+                controlador.listarProveedores();
+
+        DefaultTableModel modelo =
+                (DefaultTableModel) jTable1.getModel();
+
+        modelo.setRowCount(0);
+
+        for (Proveedor proveedor : lista) {
+
+            modelo.addRow(new Object[] {
+
+                proveedor.getIdProvedor(),
+                proveedor.getNombre(),
+                proveedor.getPersonaContacto(),
+                proveedor.isActivo() ? "Activo" : "Inactivo"
+
+            });
+        }
+
+    } catch (SQLException e) {
+
+        JOptionPane.showMessageDialog(this,
+                "No se pudieron cargar los proveedores",
+                "Error",
+                JOptionPane.ERROR_MESSAGE);
+
+        System.err.println(e.getMessage());
+        }
+    }
     
     private void limpiarCampos() {
+
+    modoEdicion = false;
+    idProveedorEditar = -1;
 
     jtfName.setText("");
     jtfContact.setText("");
@@ -635,6 +897,14 @@ public class VentanaRegistroProveedor extends javax.swing.JInternalFrame {
     jtfAddress.setBackground(COLOR_NORMAL);
 
     jbnRegistrar.setBackground(Color.BLACK);
+    jbnRegistrar.setText("Registrar proveedor");
+
+    jbnLimpiar.setText("Limpiar");
+
+    jLabel7.setText("Registrar nuevo proveedor");
+
+    jTabbedPane1.setTitleAt(0, "Registrar");
+    jTabbedPane1.setEnabledAt(1, true);
 
     jlbDate.setText(
         LocalDateTime.now().format(
@@ -643,8 +913,7 @@ public class VentanaRegistroProveedor extends javax.swing.JInternalFrame {
     );
 
     jtfName.requestFocusInWindow();
-}
-    
+    }
    
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JLabel jLabel10;
@@ -662,7 +931,6 @@ public class VentanaRegistroProveedor extends javax.swing.JInternalFrame {
     private javax.swing.JTable jTable1;
     private javax.swing.JButton jbnDisable;
     private javax.swing.JButton jbnLimpiar;
-    private javax.swing.JButton jbnRecord;
     private javax.swing.JButton jbnRegistrar;
     private javax.swing.JButton jbnSearch;
     private javax.swing.JButton jbnUpdate;

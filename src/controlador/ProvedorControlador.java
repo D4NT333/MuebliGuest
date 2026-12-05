@@ -7,6 +7,9 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.sql.Timestamp;
+import java.sql.ResultSet;
+import java.util.ArrayList;
+
 
 public class ProvedorControlador {
 
@@ -74,6 +77,100 @@ public class ProvedorControlador {
                 return ps.executeUpdate() > 0;
             }
             
+        }
+    }
+
+    public ArrayList<Proveedor> listarProveedores() throws SQLException {
+
+    ArrayList<Proveedor> lista = new ArrayList<>();
+
+    String sql = "SELECT * FROM Proveedor ORDER BY idProveedor ASC";
+
+    try (Connection con = Conexion.conectar()) {
+
+        if (con == null) {
+            throw new SQLException("No se pudo conectar a la BD");
+        }
+
+        try (PreparedStatement ps = con.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+
+            while (rs.next()) {
+
+                Proveedor proveedor = new Proveedor();
+
+                proveedor.setIdProvedor(rs.getInt("idProveedor"));
+                proveedor.setNombre(rs.getString("nombre"));
+                proveedor.setTelefono(rs.getString("telefono"));
+                proveedor.setCorreo(rs.getString("correo"));
+                proveedor.setDireccion(rs.getString("direccion"));
+                proveedor.setPersonaContacto(rs.getString("personaContacto"));
+                proveedor.setActivo(rs.getBoolean("activo"));
+
+                Timestamp fecha = rs.getTimestamp("fechaRegistro");
+
+                if (fecha != null) {
+                    proveedor.setFechaRegistro(fecha.toLocalDateTime());
+                }
+
+                lista.add(proveedor);
+            }
+        }
+    }
+
+    return lista;
+    }
+
+    
+    public boolean cambiarEstadoProveedor(int idProveedor)
+        throws SQLException {
+
+    String sql = "UPDATE Proveedor SET activo = NOT activo "
+            + "WHERE idProveedor = ?";
+
+    try (Connection con = Conexion.conectar()) {
+
+        if (con == null) {
+            throw new SQLException("No se pudo conectar a la BD");
+        }
+
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setInt(1, idProveedor);
+
+            return ps.executeUpdate() > 0;
+        }
+    }
+}
+    
+    public boolean actualizarProveedor(Proveedor proveedor)
+        throws SQLException {
+
+    String sql = "UPDATE Proveedor SET "
+            + "nombre = ?, "
+            + "personaContacto = ?, "
+            + "telefono = ?, "
+            + "correo = ?, "
+            + "direccion = ? "
+            + "WHERE idProveedor = ?";
+
+    try (Connection con = Conexion.conectar()) {
+
+        if (con == null) {
+            throw new SQLException("No se pudo conectar a la BD");
+        }
+
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setString(1, proveedor.getNombre());
+            ps.setString(2, proveedor.getPersonaContacto());
+            ps.setString(3, proveedor.getTelefono());
+            ps.setString(4, proveedor.getCorreo());
+            ps.setString(5, proveedor.getDireccion());
+            ps.setInt(6, proveedor.getIdProvedor());
+
+            return ps.executeUpdate() > 0;
+            }
         }
     }
 }

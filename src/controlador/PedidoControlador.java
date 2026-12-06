@@ -199,5 +199,282 @@ public class PedidoControlador {
             }
         }
     }
+    public ArrayList<Pedido> listarPedidos() throws SQLException {
+
+    ArrayList<Pedido> lista = new ArrayList<>();
+
+    String sql = "SELECT p.*, c.nombre AS cliente "
+            + "FROM Pedido p "
+            + "JOIN Cliente c ON p.idCliente = c.idCliente "
+            + "ORDER BY p.idPedido DESC";
+
+    try (Connection con = Conexion.conectar()) {
+
+        if (con == null) {
+            throw new SQLException("No se pudo conectar a la BD");
+        }
+
+        try (PreparedStatement ps = con.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+
+            while (rs.next()) {
+
+                Pedido pedido = new Pedido();
+
+                pedido.setIdPedido(rs.getInt("idPedido"));
+                pedido.setIdCliente(rs.getInt("idCliente"));
+                pedido.setNombreCliente(rs.getString("cliente"));
+                pedido.setEstado(rs.getString("estado"));
+                pedido.setObservaciones(rs.getString("observaciones"));
+
+                Timestamp fecha = rs.getTimestamp("fecha");
+                Date entrega = rs.getDate("fechaEntrega");
+
+                if (fecha != null) {
+                    pedido.setFecha(fecha.toLocalDateTime());
+                }
+
+                if (entrega != null) {
+                    pedido.setFechaEntrega(entrega.toLocalDate());
+                }
+
+                lista.add(pedido);
+            }
+        }
+
+        for (Pedido pedido : lista) {
+
+            pedido.setDetalles(
+                    listarDetalles(con, pedido.getIdPedido())
+            );
+        }
+    }
+
+    return lista;
+    }
+    
+    private ArrayList<DetallePedido> listarDetalles(
+        Connection con, int idPedido) throws SQLException {
+
+    ArrayList<DetallePedido> lista = new ArrayList<>();
+
+    String sql = "SELECT d.*, m.nombre, m.categoria "
+            + "FROM DetallePedido d "
+            + "JOIN Mueble m ON d.idMueble = m.idMueble "
+            + "WHERE d.idPedido = ? "
+            + "ORDER BY d.idDetalle ASC";
+
+    try (PreparedStatement ps = con.prepareStatement(sql)) {
+
+        ps.setInt(1, idPedido);
+
+        try (ResultSet rs = ps.executeQuery()) {
+
+            while (rs.next()) {
+
+                Mueble mueble = new Mueble();
+
+                mueble.setIdMueble(rs.getInt("idMueble"));
+                mueble.setNombre(rs.getString("nombre"));
+                mueble.setCategoria(rs.getString("categoria"));
+                mueble.setPrecio(rs.getDouble("precioUnitario"));
+
+                DetallePedido detalle = new DetallePedido();
+
+                detalle.setIdDetalle(rs.getInt("idDetalle"));
+                detalle.setIdPedido(rs.getInt("idPedido"));
+                detalle.setCantidad(rs.getInt("cantidad"));
+
+                detalle.setPrecioUnitario(
+                        rs.getBigDecimal("precioUnitario"));
+
+                detalle.setEspecificaciones(
+                        rs.getString("especificaciones"));
+
+                detalle.setMueble(mueble);
+
+                lista.add(detalle);
+            }
+        }
+    }
+
+    return lista;
+    }
+    
+    
+    public boolean cancelarPedido(int idPedido) throws SQLException {
+
+    String sqlPedido = "UPDATE Pedido SET estado = 'CANCELADO' "
+            + "WHERE idPedido = ? "
+            + "AND estado NOT IN ('ENTREGADO', 'CANCELADO')";
+
+    String sqlOrden = "UPDATE OrdenProduccion "
+            + "SET estado = 'CANCELADA' "
+            + "WHERE idPedido = ?";
+
+    try (Connection con = Conexion.conectar()) {
+
+        if (con == null) {
+            throw new SQLException("No se pudo conectar a la BD");
+        }
+
+        con.setAutoCommit(false);
+
+        try {
+
+            try (PreparedStatement ps =
+                    con.prepareStatement(sqlPedido)) {
+
+                ps.setInt(1, idPedido);
+
+                if (ps.executeUpdate() == 0) {
+
+                    throw new IllegalArgumentException(
+                            "El pedido no puede cancelarse.");
+                }
+            }
+
+            try (PreparedStatement ps =
+                    con.prepareStatement(sqlOrden)) {
+
+                ps.setInt(1, idPedido);
+                ps.executeUpdate();
+            }
+
+            con.commit();
+
+            return true;
+
+        } catch (SQLException | RuntimeException e) {
+
+            con.rollback();
+            throw e;
+            }
+        }
+    }
+    
+    public boolean actualizarPedido(Pedido pedido) throws SQLException {
+
+    if (pedido.getIdPedido() <= 0
+            || pedido.getIdCliente() <= 0
+            || pedido.getDetalles().isEmpty()
+            || pedido.getFechaEntrega() == null) {
+
+        throw new IllegalArgumentException(
+                "El pedido tiene datos incompletos.");
+    }
+
+    String sqlConsulta = "SELECT estado, fecha FROM Pedido "
+            + "WHERE idPedido = ? FOR UPDATE";
+
+    String sqlPedido = "UPDATE Pedido SET "
+            + "idCliente = ?, fechaEntrega = ?, observaciones = ? "
+            + "WHERE idPedido = ?";
+
+    String sqlEliminar = "DELETE FROM DetallePedido "
+            + "WHERE idPedido = ?";
+
+    String sqlDetalle = "INSERT INTO DetallePedido "
+            + "(cantidad, precioUnitario, especificaciones, "
+            + "idPedido, idMueble) VALUES (?, ?, ?, ?, ?)";
+
+    try (Connection con = Conexion.conectar()) {
+
+        if (con == null) {
+            throw new SQLException("No se pudo conectar a la BD");
+        }
+
+        con.setAutoCommit(false);
+
+        try {
+
+            // Comprobar que el pedido sigue pendiente.
+
+            try (PreparedStatement ps =
+                    con.prepareStatement(sqlConsulta)) {
+
+                ps.setInt(1, pedido.getIdPedido());
+
+                try (ResultSet rs = ps.executeQuery()) {
+
+                    if (!rs.next()
+                            || !"PENDIENTE".equals(rs.getString("estado"))) {
+
+                        throw new IllegalArgumentException(
+                                "Solo se pueden editar pedidos pendientes.");
+                    }
+
+                    Timestamp fecha = rs.getTimestamp("fecha");
+
+                    if (fecha != null && pedido.getFechaEntrega()
+                            .isBefore(fecha.toLocalDateTime().toLocalDate())) {
+
+                        throw new IllegalArgumentException(
+                                "Fecha de entrega invalida.");
+                    }
+                }
+            }
+
+            // Actualizar datos generales.
+
+            try (PreparedStatement ps =
+                    con.prepareStatement(sqlPedido)) {
+
+                ps.setInt(1, pedido.getIdCliente());
+
+                ps.setDate(2,
+                        Date.valueOf(pedido.getFechaEntrega()));
+
+                ps.setString(3, pedido.getObservaciones());
+                ps.setInt(4, pedido.getIdPedido());
+
+                ps.executeUpdate();
+            }
+
+            // Eliminar los detalles anteriores.
+
+            try (PreparedStatement ps =
+                    con.prepareStatement(sqlEliminar)) {
+
+                ps.setInt(1, pedido.getIdPedido());
+                ps.executeUpdate();
+            }
+
+            // Insertar los detalles actualizados.
+
+            try (PreparedStatement ps =
+                    con.prepareStatement(sqlDetalle)) {
+
+                for (DetallePedido detalle : pedido.getDetalles()) {
+
+                    if (detalle.getCantidad() <= 0
+                            || detalle.getPrecioUnitario() == null
+                            || detalle.getPrecioUnitario().signum() < 0) {
+
+                        throw new IllegalArgumentException(
+                                "Detalle de pedido invalido.");
+                    }
+
+                    ps.setInt(1, detalle.getCantidad());
+                    ps.setBigDecimal(2, detalle.getPrecioUnitario());
+                    ps.setString(3, detalle.getEspecificaciones());
+                    ps.setInt(4, pedido.getIdPedido());
+                    ps.setInt(5, detalle.getMueble().getIdMueble());
+
+                    ps.executeUpdate();
+                }
+            }
+
+            con.commit();
+
+            return true;
+
+        } catch (SQLException | RuntimeException e) {
+
+            con.rollback();
+            throw e;
+            }
+        }
+    }
     
 }

@@ -26,6 +26,8 @@ public class VentanaRegistroPedido extends javax.swing.JInternalFrame {
     private ArrayList<Mueble> muebles = new ArrayList<>();
 
     private final ArrayList<DetallePedido> detalles = new ArrayList<>();
+    private boolean modoEdicion = false;
+    private int idPedidoEditar = -1;
 
     public VentanaRegistroPedido() {
          initComponents();
@@ -48,6 +50,78 @@ public class VentanaRegistroPedido extends javax.swing.JInternalFrame {
     jbnAddOrder1.setText("Agregar mueble al pedido");
     }
 
+    public VentanaRegistroPedido(Pedido pedido) {
+
+    this();
+
+    modoEdicion = true;
+
+    idPedidoEditar = pedido.getIdPedido();
+
+    setTitle("Actualizar pedido #" + idPedidoEditar);
+
+    jbnFinish.setText("Guardar cambios");
+    jbnCancel.setText("Cancelar edicion");
+
+    // Seleccionar cliente original.
+
+    boolean encontrado = false;
+
+    for (int i = 0; i < clientes.size(); i++) {
+
+        if (clientes.get(i).getIdCliente()
+                == pedido.getIdCliente()) {
+
+            jcbName1.setSelectedIndex(i);
+            encontrado = true;
+            break;
+        }
+    }
+
+    if (!encontrado) {
+
+        Cliente cliente = new Cliente();
+
+        cliente.setIdCliente(pedido.getIdCliente());
+        cliente.setNombre(pedido.getNombreCliente());
+
+        clientes.add(cliente);
+
+        jcbName1.addItem(
+                cliente.getIdCliente() + " - "
+                + cliente.getNombre() + " (Inactivo)");
+
+        jcbName1.setSelectedIndex(clientes.size() - 1);
+    }
+
+    // Recuperar fecha y observaciones.
+
+    if (pedido.getFechaEntrega() != null) {
+
+        jtfFechaEntrega.setText(
+                pedido.getFechaEntrega().toString());
+    }
+
+    jtfText.setText(pedido.getObservaciones());
+
+    // Recuperar los muebles.
+
+    detalles.clear();
+
+    for (DetallePedido original : pedido.getDetalles()) {
+
+        DetallePedido copia = new DetallePedido();
+
+        copia.setMueble(original.getMueble());
+        copia.setCantidad(original.getCantidad());
+        copia.setPrecioUnitario(original.getPrecioUnitario());
+        copia.setEspecificaciones(original.getEspecificaciones());
+
+        detalles.add(copia);
+    }
+
+    actualizarTabla();
+    }
 
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
@@ -396,7 +470,14 @@ public class VentanaRegistroPedido extends javax.swing.JInternalFrame {
 
     if (respuesta == JOptionPane.YES_OPTION) {
 
+    if (modoEdicion) {
+
+        dispose();
+
+    } else {
+
         limpiarPedido();
+            }
         }
     }//GEN-LAST:event_jbnCancelActionPerformed
 
@@ -461,15 +542,35 @@ public class VentanaRegistroPedido extends javax.swing.JInternalFrame {
             return;
         }
 
-        if (controlador.registrarPedido(pedido)) {
+        boolean resultado;
 
-            JOptionPane.showMessageDialog(this,
-                    "Pedido registrado correctamente.\n"
-                    + "ID del pedido: " + pedido.getIdPedido());
+        if (modoEdicion) {
 
-            limpiarPedido();
+            pedido.setIdPedido(idPedidoEditar);
+
+            resultado = controlador.actualizarPedido(pedido);
+
+        } else {
+
+            resultado = controlador.registrarPedido(pedido);
         }
 
+        if (resultado) {
+
+            JOptionPane.showMessageDialog(this,
+                    modoEdicion
+                    ? "Pedido actualizado correctamente."
+                    : "Pedido registrado correctamente.");
+
+            if (modoEdicion) {
+
+                dispose();
+
+            } else {
+
+                limpiarPedido();
+            }
+        }
     } catch (DateTimeParseException e) {
 
         JOptionPane.showMessageDialog(this,

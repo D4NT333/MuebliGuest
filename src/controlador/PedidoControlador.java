@@ -116,6 +116,7 @@ public class PedidoControlador {
         if (con == null) {
             throw new SQLException("No se pudo conectar a la BD");
         }
+        
 
         con.setAutoCommit(false);
 
@@ -171,6 +172,17 @@ public class PedidoControlador {
 
                     ps.executeUpdate();
                 }
+            }
+            
+            String sqlOrden = "INSERT INTO OrdenProduccion "
+        + "(estado, progreso, idPedido) "
+        + "VALUES ('PENDIENTE', 0, ?)";
+
+            try (PreparedStatement ps = con.prepareStatement(sqlOrden)) {
+
+                ps.setInt(1, idPedido);
+
+                ps.executeUpdate();
             }
 
             con.commit();

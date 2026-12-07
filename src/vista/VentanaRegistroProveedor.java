@@ -15,14 +15,25 @@ import javax.swing.RowFilter;
 import javax.swing.table.TableRowSorter;
 import java.util.regex.Pattern; 
 import javax.swing.JComboBox;
+import java.awt.*;
+import java.awt.event.*;
+import javax.swing.*;
+import javax.swing.border.*;
+import javax.swing.plaf.basic.*;
+import javax.swing.table.DefaultTableCellRenderer;
+
+import static vista.EstiloUI.*;
 
 public class VentanaRegistroProveedor extends javax.swing.JInternalFrame {
     
     private final ProvedorControlador controlador = new ProvedorControlador();
-    private final Color COLOR_NORMAL = Color.WHITE;
-    private final Color COLOR_VALIDO = new Color(180, 255, 180);
-    private final Color COLOR_ERROR = new Color(255, 180, 180);
-    private final Color COLOR_BOTON = new Color(0, 180, 100);
+   private final Color COLOR_NORMAL = PIZARRA;
+    private final Color COLOR_VALIDO = Color.decode("#203D32");
+    private final Color COLOR_ERROR = Color.decode("#492B33");
+    private final Color COLOR_BOTON = CIAN;
+
+    private static final Color APAGADO = Color.decode("#89929F");
+    private static final Color SELECCION = Color.decode("#344953");
     
     private boolean modoEdicion = false;
     private int idProveedorEditar = -1;
@@ -36,6 +47,9 @@ public class VentanaRegistroProveedor extends javax.swing.JInternalFrame {
         )
      );
         cargarProveedores();
+        
+        configurarEstilos();
+        configurarEstiloEstado();
     }
 
   
@@ -778,6 +792,7 @@ public class VentanaRegistroProveedor extends javax.swing.JInternalFrame {
         }
 
         JComboBox<String> combo = new JComboBox<>();
+        estilizarCombo(combo);
 
         for (Proveedor proveedor : lista) {
 
@@ -896,7 +911,7 @@ public class VentanaRegistroProveedor extends javax.swing.JInternalFrame {
     jtfEmail.setBackground(COLOR_NORMAL);
     jtfAddress.setBackground(COLOR_NORMAL);
 
-    jbnRegistrar.setBackground(Color.BLACK);
+    jbnRegistrar.setBackground(CIAN);
     jbnRegistrar.setText("Registrar proveedor");
 
     jbnLimpiar.setText("Limpiar");
@@ -913,6 +928,862 @@ public class VentanaRegistroProveedor extends javax.swing.JInternalFrame {
     );
 
     jtfName.requestFocusInWindow();
+    }
+    
+    
+    private void configurarEstilos() {
+
+    setTitle("Gestión de proveedores");
+
+    setClosable(true);
+    setIconifiable(false);
+    setMaximizable(false);
+
+    setBackground(CARBON);
+
+    // PANELES
+
+    jPanel1.setBackground(CARBON);
+    jPanel2.setBackground(CARBON);
+
+    // TITULOS
+
+    JLabel[] titulos = {
+        jLabel7, jLabel6
+    };
+
+    for (JLabel titulo : titulos) {
+
+        titulo.setForeground(BLANCO);
+
+        titulo.setFont(
+                new Font("Segoe UI", Font.BOLD, 26)
+        );
+    }
+
+    // ETIQUETAS
+
+    JLabel[] etiquetas = {
+        jLabel8, jLabel9, jLabel10,
+        jLabel11, jLabel12, jLabel13
+    };
+
+    for (JLabel etiqueta : etiquetas) {
+
+        etiqueta.setForeground(CIAN);
+
+        etiqueta.setFont(
+                new Font("Segoe UI", Font.BOLD, 16)
+        );
+    }
+
+    jLabel10.setText("Teléfono:");
+    jLabel11.setText("Correo electrónico:");
+    jLabel12.setText("Dirección:");
+
+    // FECHA
+
+    jlbDate.setForeground(CIAN);
+
+    jlbDate.setFont(
+            new Font("Segoe UI", Font.BOLD, 16)
+    );
+
+    // CAMPOS
+
+    JTextField[] campos = {
+
+        jtfName,
+        jtfContact,
+        jtfPhone,
+        jtfEmail,
+        jtfAddress
+
+    };
+
+    for (JTextField campo : campos) {
+
+        estilizarCampo(campo);
+    }
+
+    // BOTONES
+
+    estilizarBoton(jbnRegistrar, CIAN, CARBON);
+    estilizarBoton(jbnLimpiar, PIZARRA, CIAN);
+
+    estilizarBoton(jbnSearch, PIZARRA, CIAN);
+    estilizarBoton(jbnUpdate, CIAN, CARBON);
+    estilizarBoton(jbnDisable, PIZARRA, ROJO);
+
+    jbnRegistrar.setIcon(
+            EstiloUI.icono("proveedores", 18)
+    );
+
+    jbnRegistrar.setIconTextGap(8);
+
+    // BOTON LIMPIAR / CANCELAR EDICION
+
+    jbnLimpiar.addPropertyChangeListener("text", e -> {
+
+        Color color = jbnLimpiar.getText()
+                .startsWith("Cancelar") ? ROJO : CIAN;
+
+        jbnLimpiar.setForeground(color);
+
+        jbnLimpiar.setBorder(
+                new CompoundBorder(
+                        new LineBorder(color, 1),
+                        new EmptyBorder(6, 14, 6, 14)
+                )
+        );
+    });
+
+    // TABLA Y SCROLL
+
+    configurarEstiloTabla();
+
+    jScrollPane1.setBorder(
+            new LineBorder(BORDE, 1)
+    );
+
+    jScrollPane1.getViewport()
+            .setBackground(PIZARRA);
+
+    estilizarScroll(
+            jScrollPane1.getVerticalScrollBar()
+    );
+
+    estilizarScroll(
+            jScrollPane1.getHorizontalScrollBar()
+    );
+
+    // PESTANAS Y ENCABEZADO
+
+    configurarPestanas();
+
+    configurarBarraSuperior();
+
+    pack();
+
+    revalidate();
+    repaint();
+    }
+    
+    private void configurarPestanas() {
+
+    jTabbedPane1.setUI(new BasicTabbedPaneUI() {
+
+        @Override
+        protected void installDefaults() {
+
+            super.installDefaults();
+
+            tabInsets = new Insets(10, 20, 10, 20);
+
+            selectedTabPadInsets =
+                    new Insets(0, 0, 0, 0);
+
+            contentBorderInsets =
+                    new Insets(0, 0, 0, 0);
+        }
+
+        @Override
+        protected void paintTabBackground(
+                Graphics g, int posicion,
+                int indice, int x, int y,
+                int w, int h, boolean seleccionado) {
+
+            g.setColor(
+                    seleccionado ? CARBON : PIZARRA
+            );
+
+            g.fillRect(x, y, w, h);
+
+            if (seleccionado) {
+
+                g.setColor(CIAN);
+
+                g.fillRect(x, y + h - 2, w, 2);
+            }
+        }
+
+        @Override
+        protected void paintTabBorder(
+                Graphics g, int posicion,
+                int indice, int x, int y,
+                int w, int h, boolean seleccionado) {
+        }
+
+        @Override
+        protected void paintContentBorder(
+                Graphics g, int posicion, int indice) {
+        }
+
+        @Override
+        protected void paintText(
+                Graphics g, int posicion,
+                Font fuente, FontMetrics fm,
+                int indice, String texto,
+                Rectangle r, boolean seleccionado) {
+
+            g.setFont(fuente);
+
+            g.setColor(
+                    !jTabbedPane1.isEnabledAt(indice)
+                    ? APAGADO
+                    : seleccionado ? CIAN : GRIS
+            );
+
+            g.drawString(
+                    texto, r.x, r.y + fm.getAscent()
+            );
+        }
+
+        @Override
+        protected void paintFocusIndicator(
+                Graphics g, int posicion,
+                Rectangle[] rects, int indice,
+                Rectangle iconRect, Rectangle textRect,
+                boolean seleccionado) {
+        }
+    });
+
+    jTabbedPane1.setBackground(PIZARRA);
+    jTabbedPane1.setForeground(GRIS);
+
+    jTabbedPane1.setFont(
+            new Font("Segoe UI", Font.BOLD, 14)
+    );
+
+    jTabbedPane1.setOpaque(true);
+    }
+    
+    private void configurarBarraSuperior() {
+
+    if (getUI() instanceof BasicInternalFrameUI ui) {
+
+        ui.setNorthPane(null);
+    }
+
+    setBorder(new LineBorder(CIAN, 1));
+
+    JPanel barra = new JPanel(new BorderLayout());
+
+    barra.setBackground(PIZARRA);
+
+    barra.setPreferredSize(new Dimension(0, 42));
+
+    barra.setBorder(
+            new CompoundBorder(
+                    new MatteBorder(0, 0, 1, 0, CIAN),
+                    new EmptyBorder(0, 14, 0, 8)
+            )
+    );
+
+    // TITULO
+
+    JLabel titulo = new JLabel(getTitle());
+
+    titulo.setIcon(
+            EstiloUI.icono("proveedores", 20)
+    );
+
+    titulo.setForeground(BLANCO);
+    titulo.setIconTextGap(10);
+
+    titulo.setFont(
+            new Font("Segoe UI", Font.BOLD, 15)
+    );
+
+    barra.add(titulo, BorderLayout.WEST);
+
+    addPropertyChangeListener("title", e -> {
+
+        titulo.setText(getTitle());
+    });
+
+    // BOTON CERRAR
+
+    JButton cerrar = new JButton(
+            EstiloUI.icono("cerrar", 16)
+    );
+
+    if (cerrar.getIcon() == null) {
+
+        cerrar.setText("×");
+    }
+
+    estilizarBoton(cerrar, PIZARRA, ROJO);
+
+    cerrar.setBorder(
+            new EmptyBorder(0, 0, 0, 0)
+    );
+
+    cerrar.setPreferredSize(new Dimension(36, 30));
+
+    cerrar.setToolTipText("Cerrar ventana");
+
+    cerrar.addActionListener(e -> doDefaultCloseAction());
+
+    JPanel acciones = new JPanel(
+            new FlowLayout(FlowLayout.RIGHT, 0, 5)
+    );
+
+    acciones.setOpaque(false);
+
+    acciones.add(cerrar);
+
+    barra.add(acciones, BorderLayout.EAST);
+
+    // CONTENEDOR PRINCIPAL
+
+    JPanel principal = new JPanel(new BorderLayout());
+
+    principal.setBackground(CARBON);
+
+    principal.add(barra, BorderLayout.NORTH);
+    principal.add(jTabbedPane1, BorderLayout.CENTER);
+
+    setContentPane(principal);
+
+    // ARRASTRAR VENTANA
+
+    MouseAdapter arrastre = new MouseAdapter() {
+
+        private Point inicio;
+
+        @Override
+        public void mousePressed(MouseEvent e) {
+
+            inicio = e.getLocationOnScreen();
+
+            toFront();
+
+            try {
+
+                setSelected(true);
+
+            } catch (java.beans.PropertyVetoException ex) {
+
+                System.err.println(ex.getMessage());
+            }
+        }
+
+        @Override
+        public void mouseDragged(MouseEvent e) {
+
+            if (inicio == null) {
+                return;
+            }
+
+            Point actual = e.getLocationOnScreen();
+
+            setLocation(
+                    getX() + actual.x - inicio.x,
+                    getY() + actual.y - inicio.y
+            );
+
+            inicio = actual;
+        }
+    };
+
+    barra.addMouseListener(arrastre);
+    barra.addMouseMotionListener(arrastre);
+
+    titulo.addMouseListener(arrastre);
+    titulo.addMouseMotionListener(arrastre);
+    }
+    
+   
+    
+    private void estilizarCampo(JTextField campo) {
+
+    campo.setFont(
+            new Font("Segoe UI", Font.PLAIN, 16)
+    );
+
+    campo.setBackground(COLOR_NORMAL);
+    campo.setForeground(BLANCO);
+
+    campo.setDisabledTextColor(APAGADO);
+
+    campo.setCaretColor(CIAN);
+
+    campo.setSelectionColor(SELECCION);
+    campo.setSelectedTextColor(BLANCO);
+
+    Runnable actualizarBorde = () -> {
+
+        Color color;
+
+        if (campo.getBackground().equals(COLOR_ERROR)) {
+
+            color = ROJO;
+
+        } else if (
+                campo.getBackground().equals(COLOR_VALIDO)) {
+
+            color = VERDE;
+
+        } else {
+
+            color = campo.hasFocus() ? CIAN : BORDE;
+        }
+
+        campo.setBorder(
+                new CompoundBorder(
+                        new LineBorder(color, 1),
+                        new EmptyBorder(6, 12, 6, 12)
+                )
+        );
+    };
+
+    campo.addPropertyChangeListener(
+            "background", e -> actualizarBorde.run()
+    );
+
+    campo.addFocusListener(new FocusAdapter() {
+
+        @Override
+        public void focusGained(FocusEvent e) {
+
+            actualizarBorde.run();
+        }
+
+        @Override
+        public void focusLost(FocusEvent e) {
+
+            actualizarBorde.run();
+        }
+    });
+
+    actualizarBorde.run();
+    }
+    
+    
+    private void estilizarBoton(
+        JButton boton, Color fondo, Color texto) {
+
+    boton.setUI(new BasicButtonUI() {
+
+        @Override
+        public void update(Graphics g, JComponent c) {
+
+            Color base = c.isEnabled()
+                    ? c.getBackground() : PIZARRA;
+
+            if (c.isEnabled()
+                    && boton.getModel().isRollover()) {
+
+                base = base.equals(CIAN)
+                        ? TURQUESA : SELECCION;
+            }
+
+            g.setColor(base);
+
+            g.fillRect(
+                    0, 0, c.getWidth(), c.getHeight()
+            );
+
+            paint(g, c);
+        }
+
+        @Override
+        protected void paintText(
+                Graphics g, AbstractButton b,
+                Rectangle r, String textoBoton) {
+
+            g.setColor(
+                    b.isEnabled()
+                    ? b.getForeground() : APAGADO
+            );
+
+            g.drawString(
+                    textoBoton,
+                    r.x,
+                    r.y + g.getFontMetrics().getAscent()
+            );
+        }
+    });
+
+    boton.setFont(
+            new Font("Segoe UI", Font.BOLD, 16)
+    );
+
+    boton.setBackground(fondo);
+    boton.setForeground(texto);
+
+    boton.setOpaque(true);
+    boton.setContentAreaFilled(true);
+    boton.setFocusPainted(true);
+    boton.setRolloverEnabled(true);
+
+    boton.setCursor(
+            Cursor.getPredefinedCursor(Cursor.HAND_CURSOR)
+    );
+
+    boton.setBorder(
+            new CompoundBorder(
+                    new LineBorder(
+                            fondo.equals(CIAN) ? CIAN : texto,
+                            1
+                    ),
+                    new EmptyBorder(6, 14, 6, 14)
+            )
+        );
+    }
+    
+    
+    private void configurarEstiloTabla() {
+
+    jTable1.setBackground(PIZARRA);
+    jTable1.setForeground(BLANCO);
+
+    jTable1.setFont(
+            new Font("Segoe UI", Font.PLAIN, 15)
+    );
+
+    jTable1.setRowHeight(36);
+
+    jTable1.setSelectionBackground(SELECCION);
+    jTable1.setSelectionForeground(BLANCO);
+
+    jTable1.setShowGrid(false);
+
+    jTable1.setIntercellSpacing(
+            new Dimension(0, 0)
+    );
+
+    jTable1.setFillsViewportHeight(true);
+
+    jTable1.getTableHeader()
+            .setReorderingAllowed(false);
+
+    // ENCABEZADOS
+
+    DefaultTableCellRenderer encabezado =
+            new DefaultTableCellRenderer();
+
+    encabezado.setBackground(CARBON);
+    encabezado.setForeground(CIAN);
+
+    encabezado.setFont(
+            new Font("Segoe UI", Font.BOLD, 14)
+    );
+
+    encabezado.setHorizontalAlignment(
+            SwingConstants.CENTER
+    );
+
+    encabezado.setOpaque(true);
+
+    jTable1.getTableHeader()
+            .setDefaultRenderer(encabezado);
+
+    jTable1.getTableHeader().setPreferredSize(
+            new Dimension(0, 38)
+    );
+
+    // FILAS
+
+    DefaultTableCellRenderer renderer =
+            new DefaultTableCellRenderer() {
+
+        @Override
+        public Component getTableCellRendererComponent(
+                JTable tabla, Object value,
+                boolean seleccionado, boolean foco,
+                int fila, int columna) {
+
+            super.getTableCellRendererComponent(
+                    tabla, value, seleccionado,
+                    foco, fila, columna
+            );
+
+            setBackground(
+                    seleccionado
+                    ? SELECCION
+                    : fila % 2 == 0 ? PIZARRA : CARBON
+            );
+
+            setForeground(BLANCO);
+
+            setFont(
+                    new Font("Segoe UI", Font.PLAIN, 15)
+            );
+
+            setBorder(new EmptyBorder(0, 12, 0, 12));
+
+            switch (columna) {
+
+                case 0:
+
+                    setHorizontalAlignment(CENTER);
+                    break;
+
+                case 1:
+                case 2:
+
+                    setHorizontalAlignment(LEFT);
+                    break;
+
+                case 3:
+
+                    setHorizontalAlignment(CENTER);
+
+                    setFont(
+                        new Font("Segoe UI", Font.BOLD, 14)
+                    );
+
+                    if ("Activo".equals(value)) {
+
+                        setForeground(VERDE);
+
+                    } else if ("Inactivo".equals(value)) {
+
+                        setForeground(ROJO);
+                    }
+
+                    break;
+            }
+
+            return this;
+        }
+    };
+
+    for (int i = 0; i < jTable1.getColumnCount(); i++) {
+
+        jTable1.getColumnModel()
+                .getColumn(i)
+                .setCellRenderer(renderer);
+        }
+    }
+    
+    private void estilizarScroll(JScrollBar barra) {
+
+    barra.setUI(new BasicScrollBarUI() {
+
+        private JButton botonVacio() {
+
+            JButton boton = new JButton();
+
+            Dimension cero = new Dimension(0, 0);
+
+            boton.setPreferredSize(cero);
+            boton.setMinimumSize(cero);
+            boton.setMaximumSize(cero);
+
+            return boton;
+        }
+
+        @Override
+        protected JButton createDecreaseButton(
+                int orientacion) {
+
+            return botonVacio();
+        }
+
+        @Override
+        protected JButton createIncreaseButton(
+                int orientacion) {
+
+            return botonVacio();
+        }
+
+        @Override
+        protected void paintTrack(
+                Graphics g, JComponent c, Rectangle r) {
+
+            g.setColor(PIZARRA);
+
+            g.fillRect(r.x, r.y, r.width, r.height);
+        }
+
+        @Override
+        protected void paintThumb(
+                Graphics g, JComponent c, Rectangle r) {
+
+            if (r.isEmpty() || !c.isEnabled()) {
+                return;
+            }
+
+            Graphics2D g2 = (Graphics2D) g.create();
+
+            g2.setRenderingHint(
+                    RenderingHints.KEY_ANTIALIASING,
+                    RenderingHints.VALUE_ANTIALIAS_ON
+            );
+
+            g2.setColor(CIAN);
+
+            g2.fillRoundRect(
+                    r.x + 2,
+                    r.y + 2,
+                    Math.max(1, r.width - 4),
+                    Math.max(1, r.height - 4),
+                    10, 10
+            );
+
+            g2.dispose();
+        }
+    });
+
+    barra.setBackground(PIZARRA);
+
+    barra.setBorder(null);
+
+    barra.setPreferredSize(
+            barra.getOrientation() == JScrollBar.VERTICAL
+            ? new Dimension(9, 0)
+            : new Dimension(0, 9)
+        );
+    }
+    
+    
+    private void estilizarCombo(JComboBox<?> combo) {
+
+    combo.setUI(new BasicComboBoxUI() {
+
+        @Override
+        public void paintCurrentValueBackground(
+                Graphics g, Rectangle r, boolean focus) {
+
+            g.setColor(PIZARRA);
+
+            g.fillRect(r.x, r.y, r.width, r.height);
+        }
+
+        @Override
+        public void paintCurrentValue(
+                Graphics g, Rectangle r, boolean focus) {
+
+            Component componente =
+                    comboBox.getRenderer()
+                    .getListCellRendererComponent(
+                            listBox,
+                            comboBox.getSelectedItem(),
+                            -1, false, false
+                    );
+
+            currentValuePane.paintComponent(
+                    g, componente, comboBox,
+                    r.x, r.y, r.width, r.height, true
+            );
+        }
+
+        @Override
+        protected JButton createArrowButton() {
+
+            JButton boton = new BasicArrowButton(
+                    SwingConstants.SOUTH,
+                    PIZARRA,
+                    PIZARRA,
+                    CIAN,
+                    PIZARRA
+            );
+
+            boton.setBorder(
+                    new EmptyBorder(0, 0, 0, 0)
+            );
+
+            return boton;
+        }
+    });
+
+    combo.setBackground(PIZARRA);
+    combo.setForeground(BLANCO);
+
+    combo.setFont(
+            new Font("Segoe UI", Font.PLAIN, 16)
+    );
+
+    combo.setOpaque(true);
+
+    combo.setBorder(new LineBorder(BORDE, 1));
+
+    combo.setRenderer(new DefaultListCellRenderer() {
+
+        @Override
+        public Component getListCellRendererComponent(
+                JList<?> list, Object value,
+                int index, boolean selected,
+                boolean focus) {
+
+            super.getListCellRendererComponent(
+                    list, value, index, selected, focus
+            );
+
+            setBackground(
+                    selected && index >= 0
+                    ? SELECCION : PIZARRA
+            );
+
+            setForeground(BLANCO);
+
+            setBorder(new EmptyBorder(6, 12, 6, 12));
+
+            return this;
+        }
+        });
+    }
+    
+    
+    private void configurarEstiloEstado() {
+
+    Runnable actualizarEstilo = () -> {
+
+        int fila = jTable1.getSelectedRow();
+
+        Color color = GRIS;
+
+        if (fila == -1) {
+
+            jbnDisable.setText("Cambiar estado");
+
+        } else {
+
+            String estado = String.valueOf(
+                    jTable1.getValueAt(fila, 3)
+            );
+
+            if ("Activo".equals(estado)) {
+
+                jbnDisable.setText("Desactivar");
+                color = ROJO;
+
+            } else {
+
+                jbnDisable.setText("Activar");
+                color = VERDE;
+            }
+        }
+
+        jbnDisable.setBackground(PIZARRA);
+        jbnDisable.setForeground(color);
+
+        jbnDisable.setBorder(
+                new CompoundBorder(
+                        new LineBorder(color, 1),
+                        new EmptyBorder(6, 14, 6, 14)
+                )
+        );
+    };
+
+    jTable1.getSelectionModel()
+            .addListSelectionListener(e -> {
+
+        if (!e.getValueIsAdjusting()) {
+
+            actualizarEstilo.run();
+        }
+    });
+
+    jTable1.getModel().addTableModelListener(e -> {
+
+        SwingUtilities.invokeLater(actualizarEstilo);
+    });
+
+    actualizarEstilo.run();
     }
    
     // Variables declaration - do not modify//GEN-BEGIN:variables

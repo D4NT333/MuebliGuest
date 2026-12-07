@@ -26,13 +26,25 @@ import javax.swing.text.DocumentFilter;
 import javax.swing.text.AttributeSet;
 import javax.swing.text.BadLocationException;
 
+import java.awt.*;
+import java.awt.event.*;
+import javax.swing.*;
+import javax.swing.border.*;
+import javax.swing.plaf.basic.*;
+
+import static vista.EstiloUI.*;
+
 public class VentanaRegistroCliente extends javax.swing.JInternalFrame {
     
     private final ClienteControlador controlador = new ClienteControlador();
-    private final Color COLOR_NORMAL = new Color(100, 100, 100);
-    private final Color COLOR_FOCUS = new Color(0, 190, 255);
-    private final Color COLOR_VALIDO = new Color(0, 200, 100);
-    private final Color COLOR_ERROR = new Color(255, 60, 60);
+    private final Color COLOR_NORMAL = PIZARRA;
+    private final Color COLOR_FOCUS = CIAN;
+    private final Color COLOR_VALIDO = Color.decode("#203D32");
+    private final Color COLOR_ERROR = Color.decode("#492B33");
+    private final Color COLOR_BOTON = CIAN;
+
+    private static final Color APAGADO = Color.decode("#89929F");
+    private static final Color SELECCION = Color.decode("#344953");
   
     public VentanaRegistroCliente() {
     initComponents();
@@ -49,6 +61,7 @@ public class VentanaRegistroCliente extends javax.swing.JInternalFrame {
             DateTimeFormatter.ofPattern("dd/MM/yyyy")
         )
       );
+    configurarEstilos();
     }
 
    
@@ -480,15 +493,7 @@ public class VentanaRegistroCliente extends javax.swing.JInternalFrame {
         }
     }//GEN-LAST:event_jbnRegistrarKeyPressed
 
-    private void cambiarBorde(JTextField campo, Color color) {
-
-    campo.setBorder(
-        BorderFactory.createCompoundBorder(
-            BorderFactory.createLineBorder(color, 2),
-            BorderFactory.createEmptyBorder(4, 8, 4, 8)
-        )
-        );
-    }
+   
     
     private boolean mostrarError(JTextField campo, String mensaje) {
 
@@ -508,25 +513,467 @@ public class VentanaRegistroCliente extends javax.swing.JInternalFrame {
     return false;
     }
     
-    private void limpiarCampos() {
+  private void limpiarCampos() {
 
     jtfName.setText("");
     jtfEmail.setText("");
     jtfPhone.setText("");
     jtfAddress.setText("");
 
-    jtfName.setBackground(Color.WHITE);
-    jtfEmail.setBackground(Color.WHITE);
-    jtfPhone.setBackground(Color.WHITE);
-    jtfAddress.setBackground(Color.WHITE);
+    jtfName.setBackground(COLOR_NORMAL);
+    jtfEmail.setBackground(COLOR_NORMAL);
+    jtfPhone.setBackground(COLOR_NORMAL);
+    jtfAddress.setBackground(COLOR_NORMAL);
 
-    jbnRegistrar.setBackground(Color.BLACK);
+    jbnRegistrar.setBackground(CIAN);
 
     jRadioButton1.setSelected(true);
 
     jtfName.requestFocusInWindow();
     }
+
+  
+  
+  private void cambiarBorde(JTextField campo, Color color) {
+
+    Color borde = color;
+
+    if (color.equals(COLOR_ERROR)) {
+
+        borde = ROJO;
+
+    } else if (color.equals(COLOR_VALIDO)) {
+
+        borde = VERDE;
+    }
+
+    campo.setBorder(
+            new CompoundBorder(
+                    new LineBorder(borde, 1),
+                    new EmptyBorder(6, 12, 6, 12)
+            )
+        );
+    }
+    private void configurarEstilos() {
+
+    setTitle("Registro de clientes");
+
+    setClosable(true);
+    setIconifiable(false);
+    setMaximizable(false);
+
+    setBackground(CARBON);
+
+    // PANEL PRINCIPAL
+
+    jPanel2.setBackground(CARBON);
+
+    // TITULO
+
+    jLabel2.setText("Registro de cliente");
+
+    jLabel2.setForeground(BLANCO);
+
+    jLabel2.setFont(
+            new Font("Segoe UI", Font.BOLD, 26)
+    );
+
+    // ETIQUETAS
+
+    JLabel[] etiquetas = {
+        jLabel1,
+        jLabel3,
+        jLabel4,
+        jLabel5,
+        jLabel6,
+        jLabel7
+    };
+
+    for (JLabel etiqueta : etiquetas) {
+
+        etiqueta.setForeground(CIAN);
+
+        etiqueta.setFont(
+                new Font("Segoe UI", Font.BOLD, 16)
+        );
+    }
+
+    jLabel3.setText("Correo electrónico:");
+    jLabel4.setText("Teléfono:");
+    jLabel5.setText("Dirección:");
+
+    // FECHA AUTOMATICA
+
+    jlbDate.setForeground(BLANCO);
+
+    jlbDate.setFont(
+            new Font("Segoe UI", Font.BOLD, 18)
+    );
+
+    // CAMPOS DE TEXTO
+
+    estilizarCampo(jtfName);
+    estilizarCampo(jtfEmail);
+    estilizarCampo(jtfPhone);
+    estilizarCampo(jtfAddress);
+
+    // RADIO BUTTONS
+
+    jRadioButton1.setText("Sí");
+
+    estilizarRadio(jRadioButton1, VERDE);
+    estilizarRadio(jRadioButton2, ROJO);
+
+    // BOTON REGISTRAR
+
+    jbnRegistrar.setText("Registrar cliente");
+
+    estilizarBoton(jbnRegistrar, CIAN, CARBON);
+
+    // ENCABEZADO PERSONALIZADO
+
+    configurarBarraSuperior();
+
+    pack();
+
+    revalidate();
+    repaint();
+    }
     
+    private void configurarBarraSuperior() {
+
+    if (getUI() instanceof BasicInternalFrameUI ui) {
+
+        ui.setNorthPane(null);
+    }
+
+    setBorder(new LineBorder(CIAN, 1));
+
+    JPanel barra = new JPanel(new BorderLayout());
+
+    barra.setBackground(PIZARRA);
+
+    barra.setPreferredSize(new Dimension(0, 42));
+
+    barra.setBorder(
+            new CompoundBorder(
+                    new MatteBorder(0, 0, 1, 0, CIAN),
+                    new EmptyBorder(0, 14, 0, 8)
+            )
+    );
+
+    // TITULO
+
+    JLabel titulo = new JLabel(getTitle());
+
+    titulo.setForeground(BLANCO);
+
+    titulo.setFont(
+            new Font("Segoe UI", Font.BOLD, 15)
+    );
+
+    barra.add(titulo, BorderLayout.WEST);
+
+    addPropertyChangeListener("title", e -> {
+
+        titulo.setText(getTitle());
+    });
+
+    // BOTON CERRAR
+
+    JButton cerrar = new JButton(
+            EstiloUI.icono("cerrar", 16)
+    );
+
+    if (cerrar.getIcon() == null) {
+
+        cerrar.setText("×");
+    }
+
+    estilizarBoton(cerrar, PIZARRA, ROJO);
+
+    cerrar.setBorder(
+            new EmptyBorder(0, 0, 0, 0)
+    );
+
+    cerrar.setPreferredSize(new Dimension(36, 30));
+
+    cerrar.setToolTipText("Cerrar ventana");
+
+    cerrar.addActionListener(e -> doDefaultCloseAction());
+
+    JPanel acciones = new JPanel(
+            new FlowLayout(FlowLayout.RIGHT, 0, 5)
+    );
+
+    acciones.setOpaque(false);
+    acciones.add(cerrar);
+
+    barra.add(acciones, BorderLayout.EAST);
+
+    // CONTENEDOR PRINCIPAL
+
+    JPanel principal = new JPanel(new BorderLayout());
+
+    principal.setBackground(CARBON);
+
+    principal.add(barra, BorderLayout.NORTH);
+
+    principal.add(jPanel2, BorderLayout.CENTER);
+
+    setContentPane(principal);
+
+    // ARRASTRAR VENTANA
+
+    MouseAdapter arrastre = new MouseAdapter() {
+
+        private Point inicio;
+
+        @Override
+        public void mousePressed(MouseEvent e) {
+
+            inicio = e.getLocationOnScreen();
+
+            toFront();
+
+            try {
+
+                setSelected(true);
+
+            } catch (java.beans.PropertyVetoException ex) {
+
+                System.err.println(ex.getMessage());
+            }
+        }
+
+        @Override
+        public void mouseDragged(MouseEvent e) {
+
+            if (inicio == null) {
+                return;
+            }
+
+            Point actual = e.getLocationOnScreen();
+
+            setLocation(
+                    getX() + actual.x - inicio.x,
+                    getY() + actual.y - inicio.y
+            );
+
+            inicio = actual;
+        }
+    };
+
+    barra.addMouseListener(arrastre);
+    barra.addMouseMotionListener(arrastre);
+
+    titulo.addMouseListener(arrastre);
+    titulo.addMouseMotionListener(arrastre);
+    }
+    
+    
+    private void estilizarCampo(JTextField campo) {
+
+    campo.setFont(
+            new Font("Segoe UI", Font.PLAIN, 16)
+    );
+
+    campo.setBackground(COLOR_NORMAL);
+    campo.setForeground(BLANCO);
+
+    campo.setDisabledTextColor(APAGADO);
+
+    campo.setCaretColor(CIAN);
+
+    campo.setSelectionColor(SELECCION);
+    campo.setSelectedTextColor(BLANCO);
+
+    Runnable actualizarBorde = () -> {
+
+        Color color;
+
+        if (campo.getBackground().equals(COLOR_ERROR)) {
+
+            color = ROJO;
+
+        } else if (
+                campo.getBackground().equals(COLOR_VALIDO)) {
+
+            color = VERDE;
+
+        } else {
+
+            color = campo.hasFocus() ? CIAN : BORDE;
+        }
+
+        campo.setBorder(
+                new CompoundBorder(
+                        new LineBorder(color, 1),
+                        new EmptyBorder(6, 12, 6, 12)
+                )
+        );
+    };
+
+    campo.addPropertyChangeListener(
+            "background", e -> actualizarBorde.run()
+    );
+
+    campo.addFocusListener(new FocusAdapter() {
+
+        @Override
+        public void focusGained(FocusEvent e) {
+
+            actualizarBorde.run();
+        }
+
+        @Override
+        public void focusLost(FocusEvent e) {
+
+            actualizarBorde.run();
+        }
+    });
+
+    actualizarBorde.run();
+    }
+    
+    private void estilizarRadio(
+        JRadioButton radio, Color color) {
+
+    radio.setUI(new BasicRadioButtonUI());
+
+    radio.setOpaque(false);
+
+    radio.setForeground(color);
+
+    radio.setFont(
+            new Font("Segoe UI", Font.BOLD, 16)
+    );
+
+    Icon icono = new Icon() {
+
+        @Override
+        public int getIconWidth() {
+
+            return 18;
+        }
+
+        @Override
+        public int getIconHeight() {
+
+            return 18;
+        }
+
+        @Override
+        public void paintIcon(
+                Component c, Graphics g, int x, int y) {
+
+            Graphics2D g2 = (Graphics2D) g.create();
+
+            g2.setRenderingHint(
+                    RenderingHints.KEY_ANTIALIASING,
+                    RenderingHints.VALUE_ANTIALIAS_ON
+            );
+
+            g2.setColor(
+                    radio.isEnabled() ? color : APAGADO
+            );
+
+            g2.setStroke(new BasicStroke(1.5f));
+
+            g2.drawOval(x + 2, y + 2, 13, 13);
+
+            if (radio.isSelected()) {
+
+                g2.fillOval(x + 5, y + 5, 8, 8);
+            }
+
+            g2.dispose();
+        }
+    };
+
+    radio.setIcon(icono);
+    radio.setSelectedIcon(icono);
+    radio.setDisabledIcon(icono);
+    radio.setDisabledSelectedIcon(icono);
+
+    radio.setIconTextGap(8);
+
+    radio.setCursor(
+            Cursor.getPredefinedCursor(Cursor.HAND_CURSOR)
+        );
+    }
+    
+    private void estilizarBoton(
+        JButton boton, Color fondo, Color texto) {
+
+    boton.setUI(new BasicButtonUI() {
+
+        @Override
+        public void update(Graphics g, JComponent c) {
+
+            Color base = c.isEnabled()
+                    ? c.getBackground() : PIZARRA;
+
+            if (c.isEnabled()
+                    && boton.getModel().isRollover()) {
+
+                base = base.equals(CIAN)
+                        ? TURQUESA : SELECCION;
+            }
+
+            g.setColor(base);
+
+            g.fillRect(
+                    0, 0, c.getWidth(), c.getHeight()
+            );
+
+            paint(g, c);
+        }
+
+        @Override
+        protected void paintText(
+                Graphics g, AbstractButton b,
+                Rectangle r, String textoBoton) {
+
+            g.setColor(
+                    b.isEnabled()
+                    ? b.getForeground() : APAGADO
+            );
+
+            g.drawString(
+                    textoBoton,
+                    r.x,
+                    r.y + g.getFontMetrics().getAscent()
+            );
+        }
+    });
+
+    boton.setFont(
+            new Font("Segoe UI", Font.BOLD, 16)
+    );
+
+    boton.setBackground(fondo);
+    boton.setForeground(texto);
+
+    boton.setOpaque(true);
+    boton.setContentAreaFilled(true);
+    boton.setFocusPainted(true);
+    boton.setRolloverEnabled(true);
+
+    boton.setCursor(
+            Cursor.getPredefinedCursor(Cursor.HAND_CURSOR)
+    );
+
+    boton.setBorder(
+            new CompoundBorder(
+                    new LineBorder(
+                            fondo.equals(CIAN) ? CIAN : texto,
+                            1
+                    ),
+                    new EmptyBorder(6, 14, 6, 14)
+            )
+        );
+    }
     
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JLabel jLabel1;

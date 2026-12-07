@@ -249,12 +249,6 @@ public class VentanaMenu extends javax.swing.JFrame {
     jMenu5.setIcon(cargarIcono("proveedores", 20));
     jMenu4.setIcon(cargarIcono("reportes", 20));
 
-    // Nombres
-
-    jMenu3.setText("Producción");
-    jMenu6.setText("Almacén");
-    jMenu5.setText("Proveedores");
-
     jMenuItem1.setText("Registrar pedido");
     jMenuItem6.setText("Consultar pedidos");
     jMenuItem2.setText("Gestionar muebles");

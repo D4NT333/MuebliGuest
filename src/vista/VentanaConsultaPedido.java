@@ -24,6 +24,9 @@ import javax.swing.plaf.basic.BasicComboBoxUI;
 import javax.swing.plaf.basic.BasicArrowButton;
 import javax.swing.plaf.basic.BasicInternalFrameUI;
 import javax.swing.plaf.basic.BasicScrollBarUI;
+ import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Comparator;
  
  
 public class VentanaConsultaPedido extends javax.swing.JInternalFrame {
@@ -33,6 +36,9 @@ public class VentanaConsultaPedido extends javax.swing.JInternalFrame {
     private TableRowSorter<DefaultTableModel> sorter;
     private boolean modoEdicion = false;
     private int idPedidoEditar = -1;
+    private final Map<String, Integer> clientesConsulta = new LinkedHashMap<>();
+
+    private boolean cargandoClientes = false;
     
     private static final Color CARBON = Color.decode("#1F232B");
     private static final Color PIZARRA = Color.decode("#2A2F38");
@@ -46,15 +52,17 @@ public class VentanaConsultaPedido extends javax.swing.JInternalFrame {
     private static final Color BORDE = Color.decode("#46505E");
 
   
-    public VentanaConsultaPedido() {
+    public VentanaConsultaPedido(){
         initComponents();
 
     jTable1.setDefaultEditor(Object.class, null);
 
     jTable1.setSelectionMode(
-            ListSelectionModel.SINGLE_SELECTION);
+            ListSelectionModel.SINGLE_SELECTION
+    );
 
-    jTable1.getTableHeader().setReorderingAllowed(false);
+    jTable1.getTableHeader()
+            .setReorderingAllowed(false);
 
     cargarEstados();
 
@@ -65,21 +73,33 @@ public class VentanaConsultaPedido extends javax.swing.JInternalFrame {
 
     jTable1.setRowSorter(sorter);
 
+    // Evitar que el orden manual interfiera
+    // con la prioridad del cliente.
+
+    for (int i = 0; i < modelo.getColumnCount(); i++) {
+
+        sorter.setSortable(i, false);
+    }
+
     configurarColoresTabla();
 
-    jTable1.getSelectionModel().addListSelectionListener(e -> {
+    jTable1.getSelectionModel()
+            .addListSelectionListener(e -> {
 
         if (!e.getValueIsAdjusting()) {
+
             actualizarBotones();
         }
     });
 
     cargarPedidos();
 
+    configurarFiltros();
+
     actualizarBotones();
+
     configurarEstilos();
     }
-    
  
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
@@ -88,14 +108,14 @@ public class VentanaConsultaPedido extends javax.swing.JInternalFrame {
         jTabbedPane1 = new javax.swing.JTabbedPane();
         jPanel1 = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
-        jtfSearch = new javax.swing.JTextField();
         jLabel2 = new javax.swing.JLabel();
-        jcbEstado = new javax.swing.JComboBox<>();
+        jcbCliente = new javax.swing.JComboBox<>();
         jScrollPane1 = new javax.swing.JScrollPane();
         jTable1 = new javax.swing.JTable();
         jbnDetails = new javax.swing.JButton();
         jbnUpdate = new javax.swing.JButton();
         jbnCancel = new javax.swing.JButton();
+        jcbEstado = new javax.swing.JComboBox<>();
 
         jPanel1.setBackground(new java.awt.Color(204, 204, 204));
 
@@ -103,13 +123,11 @@ public class VentanaConsultaPedido extends javax.swing.JInternalFrame {
         jLabel1.setForeground(new java.awt.Color(0, 0, 0));
         jLabel1.setText("Consulta de pedidos");
 
-        jtfSearch.setFont(new java.awt.Font("Segoe UI", 0, 24)); // NOI18N
-
         jLabel2.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
         jLabel2.setForeground(new java.awt.Color(0, 0, 0));
         jLabel2.setText("Buscar por ID del cliente");
 
-        jcbEstado.setFont(new java.awt.Font("Segoe UI", 0, 24)); // NOI18N
+        jcbCliente.setFont(new java.awt.Font("Segoe UI", 0, 24)); // NOI18N
 
         jTable1.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
@@ -154,6 +172,8 @@ public class VentanaConsultaPedido extends javax.swing.JInternalFrame {
             }
         });
 
+        jcbEstado.setFont(new java.awt.Font("Segoe UI", 0, 24)); // NOI18N
+
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
         jPanel1.setLayout(jPanel1Layout);
         jPanel1Layout.setHorizontalGroup(
@@ -161,10 +181,6 @@ public class VentanaConsultaPedido extends javax.swing.JInternalFrame {
             .addGroup(jPanel1Layout.createSequentialGroup()
                 .addGap(20, 20, 20)
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(jPanel1Layout.createSequentialGroup()
-                        .addComponent(jtfSearch, javax.swing.GroupLayout.PREFERRED_SIZE, 454, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(18, 18, 18)
-                        .addComponent(jcbEstado, javax.swing.GroupLayout.PREFERRED_SIZE, 297, javax.swing.GroupLayout.PREFERRED_SIZE))
                     .addComponent(jLabel1)
                     .addComponent(jLabel2)
                     .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
@@ -174,8 +190,14 @@ public class VentanaConsultaPedido extends javax.swing.JInternalFrame {
                             .addComponent(jbnUpdate)
                             .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                             .addComponent(jbnCancel))
-                        .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 769, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                        .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 769, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(jcbCliente, javax.swing.GroupLayout.PREFERRED_SIZE, 466, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addContainerGap(33, Short.MAX_VALUE))
+            .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
+                    .addContainerGap(502, Short.MAX_VALUE)
+                    .addComponent(jcbEstado, javax.swing.GroupLayout.PREFERRED_SIZE, 297, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addGap(23, 23, 23)))
         );
         jPanel1Layout.setVerticalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -184,11 +206,9 @@ public class VentanaConsultaPedido extends javax.swing.JInternalFrame {
                 .addComponent(jLabel1)
                 .addGap(18, 18, 18)
                 .addComponent(jLabel2)
-                .addGap(3, 3, 3)
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jtfSearch, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jcbEstado, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(18, 18, 18)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(jcbCliente, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(9, 9, 9)
                 .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 230, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(27, 27, 27)
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
@@ -196,6 +216,11 @@ public class VentanaConsultaPedido extends javax.swing.JInternalFrame {
                     .addComponent(jbnUpdate)
                     .addComponent(jbnCancel))
                 .addContainerGap(39, Short.MAX_VALUE))
+            .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addGroup(jPanel1Layout.createSequentialGroup()
+                    .addGap(104, 104, 104)
+                    .addComponent(jcbEstado, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addContainerGap(343, Short.MAX_VALUE)))
         );
 
         jTabbedPane1.addTab("tab1", jPanel1);
@@ -384,46 +409,23 @@ public class VentanaConsultaPedido extends javax.swing.JInternalFrame {
     ventana.toFront();
     }//GEN-LAST:event_jbnUpdateActionPerformed
 
-    
-    
     private void cargarPedidos() {
 
     try {
 
-        ArrayList<Pedido> lista = controlador.listarPedidos();
+        pedidos = controlador.listarPedidos();
 
-        jTable1.clearSelection();
-
-        DefaultTableModel modelo =
-                (DefaultTableModel) jTable1.getModel();
-
-        if (sorter != null) {
-            sorter.setRowFilter(null);
-        }
-
-        modelo.setRowCount(0);
-
-        pedidos = lista;
-
-        for (Pedido pedido : pedidos) {
-
-            modelo.addRow(new Object[] {
-
-                pedido.getIdPedido(),
-                pedido.getNombreCliente(),
-                pedido.calcularTotal(),
-                pedido.getEstado()
-
-            });
-        }
+        cargarClientes();
 
         filtrarPedidos();
 
     } catch (SQLException e) {
 
-        JOptionPane.showMessageDialog(this,
+        JOptionPane.showMessageDialog(
+                this,
                 "Error al cargar pedidos:\n"
-                + e.getMessage());
+                + e.getMessage()
+            );
         }
     }
     
@@ -431,66 +433,122 @@ public class VentanaConsultaPedido extends javax.swing.JInternalFrame {
 
     jcbEstado.setModel(new DefaultComboBoxModel<>(
         new String[] {
-
             "TODOS",
             "PENDIENTE",
             "EN_PRODUCCION",
             "LISTO",
             "ENTREGADO",
             "CANCELADO"
+        }
+    ));
 
-            }
-        ));
+    jcbEstado.setSelectedIndex(0);
     }
-    
     
     private void filtrarPedidos() {
 
-    if (sorter == null) {
+    if (sorter == null || cargandoClientes) {
+
         return;
     }
 
-    String texto = jtfSearch.getText()
-            .trim().toLowerCase(Locale.ROOT);
+    Integer idCliente = clientesConsulta.get(
+            jcbCliente.getSelectedItem()
+    );
 
     String estado = String.valueOf(
-            jcbEstado.getSelectedItem());
+            jcbEstado.getSelectedItem()
+    );
 
-    sorter.setRowFilter(
-            new RowFilter<DefaultTableModel, Integer>() {
+    // Quitar seleccion y filtros anteriores.
 
-        @Override
-        public boolean include(
-                Entry<? extends DefaultTableModel,
-                ? extends Integer> entry) {
+    jTable1.clearSelection();
 
-            Pedido pedido = pedidos.get(
-                    entry.getIdentifier());
+    sorter.setRowFilter(null);
+    sorter.setSortKeys(null);
 
-            boolean coincideTexto =
-                    texto.isEmpty()
+    // Ordenar los pedidos.
 
-                    || pedido.getNombreCliente()
-                        .toLowerCase(Locale.ROOT)
-                        .contains(texto)
+    pedidos.sort(
 
-                    || String.valueOf(pedido.getIdCliente())
-                        .equals(texto)
+        Comparator.comparingInt((Pedido pedido) -> {
 
-                    || String.valueOf(pedido.getIdPedido())
-                        .equals(texto);
+            if (idCliente != null
+                    && pedido.getIdCliente() == idCliente) {
 
-            boolean coincideEstado =
-                    estado.equals("TODOS")
-                    || pedido.getEstado().equals(estado);
+                return 0;
+            }
 
-            return coincideTexto && coincideEstado;
-        }
-    });
+            return 1;
+
+        }).thenComparing(
+                Comparator.comparingInt(
+                        Pedido::getIdPedido
+                ).reversed()
+        )
+    );
+
+    // Actualizar tabla.
+
+    DefaultTableModel modelo =
+            (DefaultTableModel) jTable1.getModel();
+
+    modelo.setRowCount(0);
+
+    for (Pedido pedido : pedidos) {
+
+        modelo.addRow(new Object[] {
+
+            pedido.getIdPedido(),
+            pedido.getNombreCliente(),
+            pedido.calcularTotal(),
+            pedido.getEstado()
+
+        });
+    }
+
+    // Filtrar exclusivamente por estado.
+
+    if (!"TODOS".equals(estado)) {
+
+        sorter.setRowFilter(
+                new RowFilter<DefaultTableModel, Integer>() {
+
+            @Override
+            public boolean include(
+                    Entry<? extends DefaultTableModel,
+                    ? extends Integer> entry) {
+
+                return estado.equals(
+                        entry.getStringValue(3)
+                );
+            }
+        });
+    }
+
+    // Regresar al principio de la tabla.
+
+    jScrollPane1.getVerticalScrollBar().setValue(0);
 
     actualizarBotones();
     }
     
+    private void configurarFiltros() {
+
+    jcbCliente.addActionListener(e -> {
+
+        if (!cargandoClientes) {
+
+            filtrarPedidos();
+        }
+    });
+
+    jcbEstado.addActionListener(e -> {
+
+        filtrarPedidos();
+        });
+    }
+   
     private Pedido obtenerPedidoSeleccionado() {
 
     int fila = jTable1.getSelectedRow();
@@ -602,8 +660,7 @@ public class VentanaConsultaPedido extends javax.swing.JInternalFrame {
             new Font("Segoe UI", Font.BOLD, 16));
 
     // Componentes
-
-    estilizarCampo(jtfSearch);
+    estilizarCombo(jcbCliente);
     estilizarCombo(jcbEstado);
 
     // Botones
@@ -1169,6 +1226,59 @@ public class VentanaConsultaPedido extends javax.swing.JInternalFrame {
         barra.setPreferredSize(new Dimension(0, 9));
         }
     }
+    
+    private void cargarClientes() {
+
+    Integer idAnterior = clientesConsulta.get(
+            jcbCliente.getSelectedItem()
+    );
+
+    cargandoClientes = true;
+
+    try {
+
+        clientesConsulta.clear();
+
+        jcbCliente.removeAllItems();
+
+        jcbCliente.addItem("TODOS");
+
+        Map<Integer, String> clientes =
+                new LinkedHashMap<>();
+
+        for (Pedido pedido : pedidos) {
+
+            clientes.put(
+                    pedido.getIdCliente(),
+                    pedido.getNombreCliente()
+            );
+        }
+
+        clientes.entrySet().stream()
+                .sorted(Map.Entry.comparingByValue(
+                        String.CASE_INSENSITIVE_ORDER))
+                .forEach(cliente -> {
+
+            String texto = cliente.getKey()
+                    + " - " + cliente.getValue();
+
+            clientesConsulta.put(
+                    texto, cliente.getKey()
+            );
+
+            jcbCliente.addItem(texto);
+
+            if (cliente.getKey().equals(idAnterior)) {
+
+                jcbCliente.setSelectedItem(texto);
+            }
+        });
+
+    } finally {
+
+        cargandoClientes = false;
+        }
+    }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JLabel jLabel1;
@@ -1180,7 +1290,7 @@ public class VentanaConsultaPedido extends javax.swing.JInternalFrame {
     private javax.swing.JButton jbnCancel;
     private javax.swing.JButton jbnDetails;
     private javax.swing.JButton jbnUpdate;
+    private javax.swing.JComboBox<String> jcbCliente;
     private javax.swing.JComboBox<String> jcbEstado;
-    private javax.swing.JTextField jtfSearch;
     // End of variables declaration//GEN-END:variables
 }

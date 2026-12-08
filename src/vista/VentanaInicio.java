@@ -30,8 +30,8 @@ public class VentanaInicio extends javax.swing.JFrame {
         obj[0] = new Usuario("Pedro","12345");
         obj[1] = new Usuario("Marco","12345");
         obj[2] = new Usuario("Andres","12345");
-        obj[3] = new Usuario("Matias","678910");
-        obj[4] = new Usuario("Juan","678910");
+        obj[3] = new Usuario("Dante","12345");
+        obj[4] = new Usuario("Alex","12345");
         setUndecorated(true);
 
     initComponents();

@@ -5,12 +5,25 @@ import java.awt.event.*;
 import javax.swing.*;
 import javax.swing.border.*;
 import javax.swing.plaf.basic.*;
-
 import static vista.EstiloUI.*;
+
+import controlador.ReporteControlador;
+
+import java.sql.SQLException;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.DayOfWeek;
+import java.time.temporal.TemporalAdjusters;
+
+import java.math.BigDecimal;
+import java.text.NumberFormat;
+import java.util.Locale;
 
 public class VentanaReportes extends javax.swing.JInternalFrame {
     
     
+    private final ReporteControlador controlador = new ReporteControlador();
     private static final Color APAGADO = Color.decode("#89929F");
     private static final Color SELECCION = Color.decode("#344953");
     private final JLabel lblImporte = new JLabel("$0.00");
@@ -24,6 +37,7 @@ public class VentanaReportes extends javax.swing.JInternalFrame {
     public VentanaReportes() {
         initComponents();
         configurarEstilos();
+        cargarReportes();
     }
     
     
@@ -37,8 +51,6 @@ public class VentanaReportes extends javax.swing.JInternalFrame {
 
     setBackground(CARBON);
 
-    // ELIMINAR BARRA NATIVA
-
     if (getUI() instanceof BasicInternalFrameUI ui) {
 
         ui.setNorthPane(null);
@@ -46,7 +58,6 @@ public class VentanaReportes extends javax.swing.JInternalFrame {
 
     setBorder(new LineBorder(CIAN, 1));
 
-    // CONTENEDOR PRINCIPAL
 
     JPanel principal = new JPanel(new BorderLayout());
 
@@ -84,8 +95,6 @@ public class VentanaReportes extends javax.swing.JInternalFrame {
             new EmptyBorder(24, 25, 20, 25)
     );
 
-    // ENCABEZADO
-
     JPanel encabezado = new JPanel(new BorderLayout(20, 0));
 
     encabezado.setOpaque(false);
@@ -122,8 +131,6 @@ public class VentanaReportes extends javax.swing.JInternalFrame {
 
     encabezado.add(textos, BorderLayout.CENTER);
 
-    // COMBOBOX DE PERIODOS
-
     cargarPeriodos();
 
     estilizarCombo(jcbTime);
@@ -144,15 +151,11 @@ public class VentanaReportes extends javax.swing.JInternalFrame {
 
     dashboard.add(encabezado, BorderLayout.NORTH);
 
-    // CONTENEDOR DE TARJETAS
-
     JPanel tarjetas = new JPanel(
             new GridLayout(2, 2, 22, 22)
     );
 
     tarjetas.setOpaque(false);
-
-    // IMPORTE DE PEDIDOS
 
     tarjetas.add(
             crearTarjeta(
@@ -164,8 +167,6 @@ public class VentanaReportes extends javax.swing.JInternalFrame {
             )
     );
 
-    // PEDIDOS REGISTRADOS
-
     tarjetas.add(
             crearTarjeta(
                     "Pedidos registrados",
@@ -176,8 +177,6 @@ public class VentanaReportes extends javax.swing.JInternalFrame {
             )
     );
 
-    // PEDIDOS EN PRODUCCION
-
     tarjetas.add(
             crearTarjeta(
                     "Pedidos en producción",
@@ -187,8 +186,6 @@ public class VentanaReportes extends javax.swing.JInternalFrame {
                     TURQUESA
             )
     );
-
-    // STOCK BAJO
 
     tarjetas.add(
             crearTarjeta(
@@ -201,8 +198,6 @@ public class VentanaReportes extends javax.swing.JInternalFrame {
     );
 
     dashboard.add(tarjetas, BorderLayout.CENTER);
-
-    // PIE DEL DASHBOARD
 
     JPanel pie = new JPanel(new BorderLayout());
 
@@ -256,8 +251,6 @@ public class VentanaReportes extends javax.swing.JInternalFrame {
             new LineBorder(BORDE, 1, true)
     );
 
-    // LINEA SUPERIOR DE COLOR
-
     JPanel linea = new JPanel();
 
     linea.setBackground(acento);
@@ -268,8 +261,6 @@ public class VentanaReportes extends javax.swing.JInternalFrame {
 
     tarjeta.add(linea, BorderLayout.NORTH);
 
-    // CONTENIDO INTERNO
-
     JPanel contenido = new JPanel(
             new BorderLayout(0, 10)
     );
@@ -279,8 +270,6 @@ public class VentanaReportes extends javax.swing.JInternalFrame {
     contenido.setBorder(
             new EmptyBorder(18, 20, 18, 20)
     );
-
-    // TITULO E ICONO
 
     JPanel encabezado = new JPanel(new BorderLayout());
 
@@ -304,8 +293,6 @@ public class VentanaReportes extends javax.swing.JInternalFrame {
 
     contenido.add(encabezado, BorderLayout.NORTH);
 
-    // VALOR PRINCIPAL
-
     valor.setForeground(acento);
 
     valor.setFont(
@@ -314,7 +301,7 @@ public class VentanaReportes extends javax.swing.JInternalFrame {
 
     contenido.add(valor, BorderLayout.CENTER);
 
-    // PERIODO
+
 
     periodo.setForeground(APAGADO);
 
@@ -325,8 +312,6 @@ public class VentanaReportes extends javax.swing.JInternalFrame {
     contenido.add(periodo, BorderLayout.SOUTH);
 
     tarjeta.add(contenido, BorderLayout.CENTER);
-
-    // EFECTO HOVER
 
     tarjeta.addMouseListener(new MouseAdapter() {
 
@@ -491,7 +476,6 @@ public class VentanaReportes extends javax.swing.JInternalFrame {
             )
     );
 
-    // TITULO
 
     JLabel titulo = new JLabel(getTitle());
 
@@ -508,8 +492,6 @@ public class VentanaReportes extends javax.swing.JInternalFrame {
     );
 
     barra.add(titulo, BorderLayout.WEST);
-
-    // BOTON CERRAR
 
     JButton cerrar = new JButton(
             EstiloUI.icono("cerrar", 16)
@@ -628,6 +610,115 @@ public class VentanaReportes extends javax.swing.JInternalFrame {
     return barra;
     }
 
+    
+    
+    private void cargarReportes() {
+
+    LocalDate hoy = LocalDate.now();
+
+    LocalDateTime inicio;
+    LocalDateTime fin;
+
+    String periodo = String.valueOf(
+            jcbTime.getSelectedItem()
+    );
+
+    switch (periodo) {
+
+        case "Esta semana":
+
+            inicio = hoy.with(
+                    TemporalAdjusters.previousOrSame(
+                            DayOfWeek.MONDAY
+                    )
+            ).atStartOfDay();
+
+            break;
+
+        case "Este mes":
+
+            inicio = hoy.withDayOfMonth(1)
+                    .atStartOfDay();
+
+            break;
+
+        case "Hoy":
+        default:
+
+            inicio = hoy.atStartOfDay();
+
+            break;
+    }
+
+    fin = LocalDateTime.now();
+
+    try {
+
+        // CONSULTAR BASE DE DATOS
+
+        BigDecimal importe =
+                controlador.obtenerImporte(inicio, fin);
+
+        int pedidos =
+                controlador.obtenerPedidosRegistrados(
+                        inicio, fin
+                );
+
+        int produccion =
+                controlador.obtenerPedidosProduccion(
+                        inicio, fin
+                );
+
+        int stockBajo =
+                controlador.obtenerStockBajo();
+
+        // FORMATO DE MONEDA MEXICANA
+
+        NumberFormat moneda =
+                NumberFormat.getCurrencyInstance(
+                        Locale.forLanguageTag("es-MX")
+                );
+
+        // ACTUALIZAR INDICADORES
+
+        lblImporte.setText(moneda.format(importe));
+
+        lblPedidos.setText(String.valueOf(pedidos));
+
+        lblProduccion.setText(String.valueOf(produccion));
+
+        lblStockBajo.setText(String.valueOf(stockBajo));
+
+        // ACTUALIZAR PERIODOS
+
+        lblPeriodoImporte.setText(periodo);
+
+        lblPeriodoPedidos.setText(periodo);
+
+        lblPeriodoProduccion.setText(periodo);
+
+        // COLOR DINAMICO DEL INVENTARIO
+
+        lblStockBajo.setForeground(
+                stockBajo > 0 ? AMARILLO : VERDE
+        );
+
+    } catch (SQLException e) {
+
+        lblImporte.setText("--");
+        lblPedidos.setText("--");
+        lblProduccion.setText("--");
+        lblStockBajo.setText("--");
+
+        JOptionPane.showMessageDialog(
+                this,
+                "No se pudieron cargar los reportes:\n"
+                + e.getMessage(),
+                "Error",
+                JOptionPane.ERROR_MESSAGE
+            );
+        }
+    }
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
